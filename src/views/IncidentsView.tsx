@@ -10,8 +10,10 @@ import {
   Calendar,
   X,
   CheckCircle2,
+  ShieldAlert,
 } from 'lucide-react';
 import {
+  CapaAction,
   Incident,
   IncidentStatus,
   IncidentType,
@@ -27,6 +29,8 @@ interface IncidentsViewProps {
   siteFilter: SiteId;
   onAdd: (incident: Incident) => void;
   onUpdateStatus: (id: string, status: IncidentStatus) => void;
+  onUpdateRootCause?: (id: string, rootCause: string) => void;
+  onEscalateCapa?: (action: CapaAction) => void;
   reportModalOpen: boolean;
   setReportModalOpen: (open: boolean) => void;
   isAdmin?: boolean;
@@ -37,6 +41,8 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
   siteFilter,
   onAdd,
   onUpdateStatus,
+  onUpdateRootCause,
+  onEscalateCapa,
   reportModalOpen,
   setReportModalOpen,
   isAdmin = true,
@@ -45,6 +51,7 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
   const [severityFilter, setSeverityFilter] = useState<Severity | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<IncidentStatus | 'all'>('all');
   const [selected, setSelected] = useState<Incident | null>(null);
+  const [rootCauseDraft, setRootCauseDraft] = useState('');
 
   // Form state
   const [title, setTitle] = useState('');
@@ -56,15 +63,27 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
   const [description, setDescription] = useState('');
   const [immediateAction, setImmediateAction] = useState('');
 
-  const filtered = incidents.filter((inc) => {
-    const matchSite = siteFilter === 'all' || inc.siteId === siteFilter;
+  const scopedIncidents = incidents.filter((inc) => siteFilter === 'all' || inc.siteId === siteFilter);
+  const statusCounts: Record<IncidentStatus, number> = {
+    Open: scopedIncidents.filter((i) => i.status === 'Open').length,
+    Investigating: scopedIncidents.filter((i) => i.status === 'Investigating').length,
+    'Pending CAPA': scopedIncidents.filter((i) => i.status === 'Pending CAPA').length,
+    Closed: scopedIncidents.filter((i) => i.status === 'Closed').length,
+  };
+
+  const openDetail = (inc: Incident) => {
+    setSelected(inc);
+    setRootCauseDraft(inc.rootCause ?? '');
+  };
+
+  const filtered = scopedIncidents.filter((inc) => {
     const matchSearch =
       inc.title.toLowerCase().includes(search.toLowerCase()) ||
       inc.id.toLowerCase().includes(search.toLowerCase()) ||
       inc.area.toLowerCase().includes(search.toLowerCase());
     const matchSev = severityFilter === 'all' || inc.severity === severityFilter;
     const matchStatus = statusFilter === 'all' || inc.status === statusFilter;
-    return matchSite && matchSearch && matchSev && matchStatus;
+    return matchSearch && matchSev && matchStatus;
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -135,6 +154,39 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
         </div>
       </div>
 
+      {/* Clickable Incident Tracking Stage Strip */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {(
+          [
+            { status: 'Open', dot: 'bg-rose-500', ring: 'ring-rose-500/30 border-rose-400/50' },
+            { status: 'Investigating', dot: 'bg-amber-500', ring: 'ring-amber-500/30 border-amber-400/50' },
+            { status: 'Pending CAPA', dot: 'bg-sky-500', ring: 'ring-sky-500/30 border-sky-400/50' },
+            { status: 'Closed', dot: 'bg-emerald-500', ring: 'ring-emerald-500/30 border-emerald-400/50' },
+          ] as const
+        ).map((card) => {
+          const active = statusFilter === card.status;
+          return (
+            <button
+              key={card.status}
+              onClick={() => setStatusFilter(active ? 'all' : card.status)}
+              className={`safora-card border p-4 text-left transition hover:scale-[1.01] ${
+                active ? `ring-2 ${card.ring}` : ''
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {card.status}
+                </span>
+                <span className={`h-2.5 w-2.5 rounded-full ${card.dot}`} />
+              </div>
+              <p className="mt-2 text-3xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {statusCounts[card.status]}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Filters */}
       <div className="safora-card flex flex-wrap items-center gap-3 p-4">
         <div className="relative min-w-[220px] flex-1">
@@ -189,7 +241,7 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
               {filtered.map((inc) => (
                 <tr
                   key={inc.id}
-                  onClick={() => setSelected(inc)}
+                  onClick={() => openDetail(inc)}
                   className="cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 >
                   <td className="whitespace-nowrap px-5 py-4 font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -220,7 +272,7 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelected(inc);
+                        openDetail(inc);
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
@@ -299,12 +351,88 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
                 </p>
               </div>
 
-              {selected.rootCause && (
-                <div>
-                  <h4 className="safora-label">Root Cause Finding</h4>
-                  <p className="text-sm text-slate-700 dark:text-slate-300">{selected.rootCause}</p>
+              <div>
+                <h4 className="safora-label">Tracking Timeline</h4>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(['Open', 'Investigating', 'Pending CAPA', 'Closed'] as IncidentStatus[]).map((stage, idx) => {
+                    const order = ['Open', 'Investigating', 'Pending CAPA', 'Closed'];
+                    const activeIdx = order.indexOf(selected.status);
+                    const reached = idx <= activeIdx;
+                    return (
+                      <div key={stage} className="text-center">
+                        <div
+                          className={`h-1.5 rounded-full ${
+                            reached ? 'bg-brand-500' : 'bg-slate-200 dark:bg-slate-700'
+                          }`}
+                        />
+                        <p
+                          className={`mt-1 text-[10px] font-bold ${
+                            reached ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400'
+                          }`}
+                        >
+                          {stage}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
+
+              <div>
+                <h4 className="safora-label">Root Cause Analysis</h4>
+                {isAdmin && onUpdateRootCause ? (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={2}
+                      value={rootCauseDraft}
+                      onChange={(e) => setRootCauseDraft(e.target.value)}
+                      placeholder="Record verified root cause finding..."
+                      className="safora-input text-xs"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUpdateRootCause(selected.id, rootCauseDraft.trim());
+                          setSelected({ ...selected, rootCause: rootCauseDraft.trim() });
+                        }}
+                        className="safora-btn-secondary py-1.5 text-xs"
+                      >
+                        Save Root Cause
+                      </button>
+                      {onEscalateCapa && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const due = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+                              .toISOString()
+                              .slice(0, 10);
+                            onEscalateCapa({
+                              id: generateId('CAPA'),
+                              title: `Corrective action for ${selected.title}`,
+                              description: rootCauseDraft.trim() || selected.description,
+                              sourceRef: selected.id,
+                              siteId: selected.siteId,
+                              owner: selected.reportedBy,
+                              priority: selected.severity,
+                              status: 'Open',
+                              dueDate: due,
+                              createdAt: new Date().toISOString().slice(0, 10),
+                            });
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-500/25 dark:text-amber-300"
+                        >
+                          <ShieldAlert className="h-3.5 w-3.5" /> Escalate to CAPA
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                    {selected.rootCause || 'Investigation in progress.'}
+                  </p>
+                )}
+              </div>
 
               <div>
                 <h4 className="safora-label">Update Investigation Stage</h4>

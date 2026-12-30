@@ -173,6 +173,14 @@ export default function App() {
     showToast(`${id} moved to "${status}".`);
   };
 
+  const handleUpdateIncidentRootCause = (id: string, rootCause: string) => {
+    setState((prev) => ({
+      ...prev,
+      incidents: prev.incidents.map((i) => (i.id === id ? { ...i, rootCause } : i)),
+    }));
+    showToast(`Root cause updated for ${id}.`);
+  };
+
   const handleAddInspection = (inspection: Inspection) => {
     setState((prev) => ({
       ...prev,
@@ -419,6 +427,8 @@ export default function App() {
               siteFilter={siteFilter}
               onAdd={handleAddIncident}
               onUpdateStatus={handleUpdateIncidentStatus}
+              onUpdateRootCause={handleUpdateIncidentRootCause}
+              onEscalateCapa={handleAddCapa}
               reportModalOpen={reportModalOpen}
               setReportModalOpen={setReportModalOpen}
               isAdmin={isAdmin}
