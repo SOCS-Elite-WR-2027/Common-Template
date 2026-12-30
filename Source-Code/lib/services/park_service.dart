@@ -151,13 +151,34 @@ class ParkService {
       if (normalized.isEmpty) return true;
       return park.name.toLowerCase().contains(normalized) ||
           park.address.toLowerCase().contains(normalized) ||
+          'park'.contains(normalized) ||
+          'dog park'.contains(normalized) ||
           park.amenities.any((a) => a.toLowerCase().contains(normalized));
     }).toList();
   }
 
-  List<DogCafe> getRecommendedCafes() => _sampleCafes;
+  List<DogCafe> getRecommendedCafes({String query = ''}) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return _sampleCafes;
+    return _sampleCafes.where((cafe) {
+      return cafe.name.toLowerCase().contains(normalized) ||
+          cafe.tag.toLowerCase().contains(normalized) ||
+          'cafe'.contains(normalized) ||
+          'pet-friendly cafe'.contains(normalized);
+    }).toList();
+  }
 
-  List<DogTrail> getPopularTrails() => _sampleTrails;
+  List<DogTrail> getPopularTrails({String query = ''}) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return _sampleTrails;
+    return _sampleTrails.where((trail) {
+      return trail.name.toLowerCase().contains(normalized) ||
+          trail.difficulty.toLowerCase().contains(normalized) ||
+          'trail'.contains(normalized) ||
+          (trail.isOffLeash && 'off-leash'.contains(normalized)) ||
+          (!trail.isOffLeash && 'leashed'.contains(normalized));
+    }).toList();
+  }
 
   List<DogPark> getFavoriteParks() {
     return _sampleParks.where((park) => _favoriteIds.contains(park.id)).toList();

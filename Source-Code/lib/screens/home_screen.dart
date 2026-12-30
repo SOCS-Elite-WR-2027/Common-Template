@@ -71,15 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final query = _searchController.text;
+    final hasQuery = query.trim().isNotEmpty;
     final parks = widget.parkService.getParks(
-      query: _searchController.text,
+      query: query,
       fencedOnly: _fencedOnly,
       smallDogOnly: _smallDogOnly,
       waterOnly: _waterOnly,
       openNowOnly: _openNowOnly,
     );
-    final cafes = widget.parkService.getRecommendedCafes();
-    final trails = widget.parkService.getPopularTrails();
+    final cafes = widget.parkService.getRecommendedCafes(query: query);
+    final trails = widget.parkService.getPopularTrails(query: query);
+    final totalResults = parks.length + cafes.length + trails.length;
 
     return Scaffold(
       body: SafeArea(
@@ -144,6 +147,56 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
+                    if (hasQuery)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Text(
+                            '$totalResults result${totalResults == 1 ? '' : 's'} for "${query.trim()}"',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.forestGreen,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (hasQuery && totalResults == 0)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.search_off,
+                                size: 48,
+                                color: AppColors.mutedMoss,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                'No places found',
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Try searching by park name, location, or category (park, cafe, trail).',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              OutlinedButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {});
+                                },
+                                child: const Text('Clear search'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     SliverToBoxAdapter(
                       child: Padding(
                         key: _parksKey,
