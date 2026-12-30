@@ -1,0 +1,400 @@
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import {
+  CapaAction,
+  CapaStatus,
+  Hazard,
+  Incident,
+  IncidentStatus,
+  Inspection,
+  ModuleId,
+  Permit,
+  PermitStatus,
+  SaforaState,
+  SiteId,
+} from './types/safety';
+import { INITIAL_STATE } from './data/seedData';
+import { Sidebar } from './components/layout/Sidebar';
+import { Topbar } from './components/layout/Topbar';
+import { CommandPalette } from './components/layout/CommandPalette';
+import { DashboardView } from './views/DashboardView';
+import { IncidentsView } from './views/IncidentsView';
+import { InspectionsView } from './views/InspectionsView';
+import { PermitsView } from './views/PermitsView';
+import { HazardsView } from './views/HazardsView';
+import { CapaView } from './views/CapaView';
+import { TrainingView } from './views/TrainingView';
+import { AssetsView } from './views/AssetsView';
+import { EmergencyView } from './views/EmergencyView';
+import { ReportsView } from './views/ReportsView';
+import { LoginView } from './views/LoginView';
+import { AuthSession, clearSession, loadActiveSession } from './utils/auth';
+
+const STORAGE_KEY = 'safora-ehs-state-v1';
+const THEME_KEY = 'safora-ehs-theme';
+
+function loadInitialState(): SaforaState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return JSON.parse(raw) as SaforaState;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return INITIAL_STATE;
+}
+
+export default function App() {
+  const [user, setUser] = useState<AuthSession | null>(loadActiveSession);
+  const [state, setState] = useState<SaforaState>(loadInitialState);
+  const [activeModule, setActiveModule] = useState<ModuleId>('dashboard');
+  const [siteFilter, setSiteFilter] = useState<SiteId>('all');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved) return saved === 'dark';
+    } catch {
+      // ignore
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }, [state]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) root.classList.add('dark');
+    else root.classList.remove('dark');
+    try {
+      localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      }
+      if (e.key === 'Escape') {
+        setCommandOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const interval = setInterval(() => {
+      if (!loadActiveSession()) {
+        setUser(null);
+        setToast('Your session has expired. Please sign in again.');
+      }
+    }, 30_000);
+    return () => clearInterval(interval);
+  }, [user]);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleLogin = (session: AuthSession) => {
+    setUser(session);
+    showToast(`Signed in securely as ${session.name}.`);
+  };
+
+  const handleLogout = () => {
+    clearSession();
+    setUser(null);
+    setActiveModule('dashboard');
+    setMobileMenuOpen(false);
+    showToast('You have been signed out safely.');
+  };
+
+  // Handlers
+  const handleAddIncident = (incident: Incident) => {
+    setState((prev) => ({
+      ...prev,
+      incidents: [incident, ...prev.incidents],
+      notifications: [
+        {
+          id: `n-${Date.now()}`,
+          title: `New ${incident.severity} Incident`,
+          message: `${incident.id}: ${incident.title}`,
+          time: 'Just now',
+          type: incident.severity === 'Critical' ? 'alert' : 'warning',
+          read: false,
+          module: 'incidents',
+        },
+        ...prev.notifications,
+      ],
+    }));
+    showToast(`Incident ${incident.id} logged and EHS team notified.`);
+  };
+
+  const handleUpdateIncidentStatus = (id: string, status: IncidentStatus) => {
+    setState((prev) => ({
+      ...prev,
+      incidents: prev.incidents.map((i) => (i.id === id ? { ...i, status } : i)),
+    }));
+    showToast(`${id} moved to "${status}".`);
+  };
+
+  const handleAddInspection = (inspection: Inspection) => {
+    setState((prev) => ({
+      ...prev,
+      inspections: [inspection, ...prev.inspections],
+      notifications: [
+        {
+          id: `n-${Date.now()}`,
+          title: `Inspection Completed (${inspection.score}%)`,
+          message: `${inspection.id}: ${inspection.title}`,
+          time: 'Just now',
+          type: inspection.score >= 90 ? 'success' : 'warning',
+          read: false,
+          module: 'inspections',
+        },
+        ...prev.notifications,
+      ],
+    }));
+    showToast(`Inspection ${inspection.id} saved with score ${inspection.score}%.`);
+  };
+
+  const handleAddPermit = (permit: Permit) => {
+    setState((prev) => ({
+      ...prev,
+      permits: [permit, ...prev.permits],
+    }));
+    showToast(`Permit request ${permit.id} submitted for approval.`);
+  };
+
+  const handleUpdatePermitStatus = (id: string, status: PermitStatus) => {
+    setState((prev) => ({
+      ...prev,
+      permits: prev.permits.map((p) => (p.id === id ? { ...p, status } : p)),
+    }));
+    showToast(`Permit ${id} updated to "${status}".`);
+  };
+
+  const handleAddHazard = (hazard: Hazard) => {
+    setState((prev) => ({
+      ...prev,
+      hazards: [hazard, ...prev.hazards],
+    }));
+    showToast(`Hazard ${hazard.id} added to register.`);
+  };
+
+  const handleAddCapa = (action: CapaAction) => {
+    setState((prev) => ({
+      ...prev,
+      capa: [action, ...prev.capa],
+    }));
+    showToast(`CAPA ${action.id} created and assigned.`);
+  };
+
+  const handleUpdateCapaStatus = (id: string, status: CapaStatus) => {
+    setState((prev) => ({
+      ...prev,
+      capa: prev.capa.map((c) => (c.id === id ? { ...c, status } : c)),
+    }));
+    showToast(`${id} advanced to "${status}".`);
+  };
+
+  const handleRenewTraining = (id: string) => {
+    const today = new Date();
+    const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+    setState((prev) => ({
+      ...prev,
+      training: prev.training.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status: 'Valid',
+              progress: 100,
+              completedDate: today.toISOString().slice(0, 10),
+              expiryDate: nextYear.toISOString().slice(0, 10),
+            }
+          : t
+      ),
+    }));
+    showToast('Certification renewed for 12 months.');
+  };
+
+  const handleInspectAsset = (id: string) => {
+    const today = new Date();
+    const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+    setState((prev) => ({
+      ...prev,
+      assets: prev.assets.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status: 'Operational',
+              lastInspection: today.toISOString().slice(0, 10),
+              nextInspection: nextMonth.toISOString().slice(0, 10),
+            }
+          : a
+      ),
+    }));
+    showToast('Asset inspection logged — marked Operational.');
+  };
+
+  const handleMarkAllRead = () => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  };
+
+  const handleQuickReport = () => {
+    setActiveModule('incidents');
+    setReportModalOpen(true);
+  };
+
+  const counts = {
+    openIncidents: state.incidents.filter((i) => i.status !== 'Closed').length,
+    pendingPermits: state.permits.filter((p) => p.status === 'Pending').length,
+    openCapa: state.capa.filter((c) => c.status !== 'Closed').length,
+    overdueTraining: state.training.filter((t) => t.status === 'Overdue').length,
+  };
+
+  if (!user) {
+    return (
+      <LoginView
+        onLogin={handleLogin}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((v) => !v)}
+      />
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <Sidebar
+        active={activeModule}
+        onSelect={setActiveModule}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        counts={counts}
+        user={user}
+        onLogout={handleLogout}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar
+          siteFilter={siteFilter}
+          onSiteChange={setSiteFilter}
+          darkMode={darkMode}
+          onToggleDark={() => setDarkMode((v) => !v)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenCommand={() => setCommandOpen(true)}
+          onQuickReport={handleQuickReport}
+          notifications={state.notifications}
+          onMarkAllRead={handleMarkAllRead}
+          onNavigate={setActiveModule}
+        />
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-7">
+          {activeModule === 'dashboard' && (
+            <DashboardView
+              state={state}
+              siteFilter={siteFilter}
+              onNavigate={setActiveModule}
+              onOpenReportModal={handleQuickReport}
+              darkMode={darkMode}
+            />
+          )}
+          {activeModule === 'incidents' && (
+            <IncidentsView
+              incidents={state.incidents}
+              siteFilter={siteFilter}
+              onAdd={handleAddIncident}
+              onUpdateStatus={handleUpdateIncidentStatus}
+              reportModalOpen={reportModalOpen}
+              setReportModalOpen={setReportModalOpen}
+            />
+          )}
+          {activeModule === 'inspections' && (
+            <InspectionsView
+              inspections={state.inspections}
+              siteFilter={siteFilter}
+              onAdd={handleAddInspection}
+            />
+          )}
+          {activeModule === 'permits' && (
+            <PermitsView
+              permits={state.permits}
+              siteFilter={siteFilter}
+              onAdd={handleAddPermit}
+              onUpdateStatus={handleUpdatePermitStatus}
+            />
+          )}
+          {activeModule === 'hazards' && (
+            <HazardsView
+              hazards={state.hazards}
+              siteFilter={siteFilter}
+              onAdd={handleAddHazard}
+            />
+          )}
+          {activeModule === 'capa' && (
+            <CapaView
+              actions={state.capa}
+              siteFilter={siteFilter}
+              onAdd={handleAddCapa}
+              onUpdateStatus={handleUpdateCapaStatus}
+            />
+          )}
+          {activeModule === 'training' && (
+            <TrainingView
+              records={state.training}
+              siteFilter={siteFilter}
+              onRenew={handleRenewTraining}
+            />
+          )}
+          {activeModule === 'assets' && (
+            <AssetsView
+              assets={state.assets}
+              siteFilter={siteFilter}
+              onInspectAsset={handleInspectAsset}
+            />
+          )}
+          {activeModule === 'emergency' && <EmergencyView />}
+          {activeModule === 'reports' && <ReportsView state={state} />}
+        </main>
+      </div>
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onNavigate={setActiveModule}
+        onQuickReport={handleQuickReport}
+      />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl dark:bg-emerald-950">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <span>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}
