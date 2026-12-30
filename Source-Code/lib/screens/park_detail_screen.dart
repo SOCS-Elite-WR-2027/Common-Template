@@ -259,15 +259,19 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                       ListTile(
                         leading: Icon(
                           Icons.water_drop_outlined,
-                          color: park.hasWaterStation
+                          color: park.waterAccessStatus ==
+                                  WaterAccessStatus.available
                               ? AppColors.forestGreen
-                              : AppColors.mutedMoss,
+                              : park.waterAccessStatus ==
+                                      WaterAccessStatus.limited
+                                  ? AppColors.warmAmber
+                                  : AppColors.mutedMoss,
                         ),
-                        title: const Text('Water Access'),
+                        title: Text(
+                          'Water Access: ${park.waterAccessStatus.label}',
+                        ),
                         subtitle: Text(
-                          park.hasWaterStation
-                              ? 'Fresh drinking water station and bowls available.'
-                              : 'No water station on site. Please bring water.',
+                          '${park.waterFacility} — ${park.waterAccessStatus.description}',
                         ),
                       ),
                     ],

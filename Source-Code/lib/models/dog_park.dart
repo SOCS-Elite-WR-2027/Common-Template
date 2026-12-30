@@ -31,6 +31,39 @@ enum FencingStatus {
   }
 }
 
+enum WaterAccessStatus {
+  available,
+  limited,
+  unavailable,
+  unknown;
+
+  String get label {
+    switch (this) {
+      case WaterAccessStatus.available:
+        return 'Water Available';
+      case WaterAccessStatus.limited:
+        return 'Limited Water';
+      case WaterAccessStatus.unavailable:
+        return 'No Water';
+      case WaterAccessStatus.unknown:
+        return 'Water Unknown';
+    }
+  }
+
+  String get description {
+    switch (this) {
+      case WaterAccessStatus.available:
+        return 'Fresh drinking water station and bowls available on site.';
+      case WaterAccessStatus.limited:
+        return 'Seasonal or limited water access (e.g. bowls on request).';
+      case WaterAccessStatus.unavailable:
+        return 'No drinking water on site. Please bring water for your dog.';
+      case WaterAccessStatus.unknown:
+        return 'Water access information is unavailable for this location.';
+    }
+  }
+}
+
 class DogPark {
   const DogPark({
     required this.id,
@@ -49,6 +82,8 @@ class DogPark {
     required this.description,
     required this.amenities,
     this.fencingStatus = FencingStatus.unknown,
+    this.waterAccessStatus = WaterAccessStatus.unknown,
+    this.waterFacility = 'Unknown',
   });
 
   final String id;
@@ -67,4 +102,6 @@ class DogPark {
   final String description;
   final List<String> amenities;
   final FencingStatus fencingStatus;
+  final WaterAccessStatus waterAccessStatus;
+  final String waterFacility;
 }

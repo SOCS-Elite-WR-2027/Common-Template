@@ -819,7 +819,17 @@ class _CafeCard extends StatelessWidget {
               ),
             ],
           ),
-          AmenityChip(label: cafe.tag),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              AmenityChip(label: cafe.tag),
+              AmenityChip(
+                label: cafe.waterAccessStatus.label,
+                icon: Icons.water_drop_outlined,
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -850,7 +860,7 @@ class _TrailTile extends StatelessWidget {
         ),
         title: Text(trail.name, style: textTheme.titleSmall),
         subtitle: Text(
-          '${trail.lengthKm.toStringAsFixed(1)} km • ${trail.difficulty} • ${trail.isOffLeash ? 'Off-leash' : 'Leashed'}',
+          '${trail.lengthKm.toStringAsFixed(1)} km • ${trail.difficulty} • ${trail.isOffLeash ? 'Off-leash' : 'Leashed'} • ${trail.waterFacility}',
           style: textTheme.bodySmall,
         ),
         trailing: Row(

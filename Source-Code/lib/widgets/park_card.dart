@@ -94,8 +94,12 @@ class ParkCard extends StatelessWidget {
                     label: park.fencingStatus.label,
                     icon: Icons.fence,
                   ),
+                  AmenityChip(
+                    label: park.waterAccessStatus.label,
+                    icon: Icons.water_drop_outlined,
+                  ),
                   ...park.amenities
-                      .take(2)
+                      .take(1)
                       .map((amenity) => AmenityChip(label: amenity)),
                 ],
               ),

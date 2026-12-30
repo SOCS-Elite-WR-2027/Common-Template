@@ -7,6 +7,8 @@ class DogCafe {
     required this.rating,
     required this.tag,
     this.fencingStatus = FencingStatus.unknown,
+    this.waterAccessStatus = WaterAccessStatus.unknown,
+    this.waterFacility = 'Unknown',
   });
 
   final String name;
@@ -14,6 +16,8 @@ class DogCafe {
   final double rating;
   final String tag;
   final FencingStatus fencingStatus;
+  final WaterAccessStatus waterAccessStatus;
+  final String waterFacility;
 }
 
 class DogTrail {
@@ -24,6 +28,8 @@ class DogTrail {
     required this.rating,
     required this.isOffLeash,
     this.fencingStatus = FencingStatus.unknown,
+    this.waterAccessStatus = WaterAccessStatus.unknown,
+    this.waterFacility = 'Unknown',
   });
 
   final String name;
@@ -32,6 +38,8 @@ class DogTrail {
   final double rating;
   final bool isOffLeash;
   final FencingStatus fencingStatus;
+  final WaterAccessStatus waterAccessStatus;
+  final String waterFacility;
 }
 
 class ParkService {
@@ -50,6 +58,8 @@ class ParkService {
       fencingStatus: FencingStatus.fenced,
       hasSmallDogArea: true,
       hasWaterStation: true,
+      waterAccessStatus: WaterAccessStatus.available,
+      waterFacility: 'Water station & bowls',
       openingHours: '6:00 AM - 9:00 PM',
       description:
           'Spacious shaded lawn with double-gated entries, separate small and large dog enclosures, and fresh water bowls.',
@@ -69,6 +79,8 @@ class ParkService {
       fencingStatus: FencingStatus.partiallyFenced,
       hasSmallDogArea: false,
       hasWaterStation: true,
+      waterAccessStatus: WaterAccessStatus.available,
+      waterFacility: 'Drinking fountain & bowls',
       openingHours: '5:30 AM - 8:30 PM',
       description:
           'Open grassy trail alongside the lake with agile ramps, waste bag dispensers, and evening lighting.',
@@ -88,6 +100,8 @@ class ParkService {
       fencingStatus: FencingStatus.notFenced,
       hasSmallDogArea: true,
       hasWaterStation: false,
+      waterAccessStatus: WaterAccessStatus.unavailable,
+      waterFacility: 'No water station',
       openingHours: '7:00 AM - 7:00 PM',
       description:
           'Quiet neighborhood park with dedicated small-breed play space, benches, and soft mulch ground.',
@@ -102,6 +116,8 @@ class ParkService {
       rating: 4.9,
       tag: 'Puppuccinos',
       fencingStatus: FencingStatus.partiallyFenced,
+      waterAccessStatus: WaterAccessStatus.available,
+      waterFacility: 'Fresh bowls on patio',
     ),
     DogCafe(
       name: 'The Green Paws Cafe',
@@ -109,6 +125,8 @@ class ParkService {
       rating: 4.7,
       tag: 'Garden Seating',
       fencingStatus: FencingStatus.fenced,
+      waterAccessStatus: WaterAccessStatus.available,
+      waterFacility: 'Refill station',
     ),
     DogCafe(
       name: 'Tailwag Espresso',
@@ -116,6 +134,8 @@ class ParkService {
       rating: 4.6,
       tag: 'Water Bowls',
       fencingStatus: FencingStatus.unknown,
+      waterAccessStatus: WaterAccessStatus.limited,
+      waterFacility: 'Bowls on request',
     ),
   ];
 
@@ -127,6 +147,8 @@ class ParkService {
       rating: 4.8,
       isOffLeash: true,
       fencingStatus: FencingStatus.notFenced,
+      waterAccessStatus: WaterAccessStatus.limited,
+      waterFacility: 'Creek access',
     ),
     DogTrail(
       name: 'Meadow Ridge Path',
@@ -135,6 +157,8 @@ class ParkService {
       rating: 4.7,
       isOffLeash: false,
       fencingStatus: FencingStatus.unknown,
+      waterAccessStatus: WaterAccessStatus.unavailable,
+      waterFacility: 'Bring water',
     ),
     DogTrail(
       name: 'Pinewood River Walk',
@@ -143,6 +167,8 @@ class ParkService {
       rating: 4.6,
       isOffLeash: true,
       fencingStatus: FencingStatus.notFenced,
+      waterAccessStatus: WaterAccessStatus.available,
+      waterFacility: 'Trailhead fountain',
     ),
   ];
 
