@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/app_shell.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -15,7 +15,7 @@ class DogParksNearApp extends StatelessWidget {
     return MaterialApp(
       title: 'DogParksNear',
       theme: AppTheme.lightTheme,
-      home: const AppShell(),
+      home: const SplashScreen(),
     );
   }
 }
