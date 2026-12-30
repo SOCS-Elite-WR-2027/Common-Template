@@ -2,6 +2,26 @@
 
 ---
 
+## [51dfd2d] - 2026-12-30 15:34:05 IST
+
+- **Progression**: `208853f` --> `673f4e1` --> `51dfd2d`
+- **Old Commit Hash**: `208853f`
+- **New Commit Hash**: `51dfd2d`
+- **Timestamp (IST)**: `2026-12-30 15:34:05 IST`
+- **Commit Message**: `Add location filters.`
+
+### Progression Summary
+Extended `ParkService` with `maxDistanceKm` filtering for parks, cafes, and trails plus `offLeashOnly` filtering for trails.
+Added a `Filters` button and modal bottom sheet in `HomeScreen` supporting categories (`Parks`, `Cafes`, `Trails`), amenities (`Fenced Areas`, `Water Access`, `Small Dogs`, `Open Now`), dog-friendly rules (`Off-leash Rules`), and max distance (`Any`, `1 km`, `2.5 km`, `5 km`).
+Added `Apply Filters` and `Clear All` controls along with an inline `Clear Filters` chip and active filter count badge; verified with `flutter analyze` and `flutter test` (all passing).
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [208853f] - 2026-12-30 15:32:00 IST
 
 - **Progression**: `51bb1d1` --> `fcb1cb5` --> `208853f`
