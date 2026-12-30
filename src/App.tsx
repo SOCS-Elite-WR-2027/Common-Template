@@ -429,6 +429,7 @@ export default function App() {
               inspections={state.inspections}
               siteFilter={siteFilter}
               onAdd={handleAddInspection}
+              onCreateCapa={handleAddCapa}
             />
           )}
           {activeModule === 'permits' && (
