@@ -113,6 +113,20 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     scoped.flatMap((p) => [...(p.team?.length ? p.team : [p.owner])])
   ).size;
 
+  const workloadByMember = (() => {
+    const map = new Map<string, { total: number; done: number }>();
+    scoped.forEach((p) => {
+      p.milestones.forEach((m) => {
+        const who = m.assignee || p.owner;
+        const curr = map.get(who) ?? { total: 0, done: 0 };
+        map.set(who, { total: curr.total + 1, done: curr.done + (m.done ? 1 : 0) });
+      });
+    });
+    return Array.from(map.entries())
+      .map(([name, stats]) => ({ name, ...stats }))
+      .sort((a, b) => b.total - b.done - (a.total - a.done));
+  })();
+
   const toggleCreateTeamMember = (member: string) => {
     setSelectedTeam((prev) =>
       prev.includes(member) ? prev.filter((m) => m !== member) : [...prev, member]
@@ -238,6 +252,57 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
           accent="amber"
         />
       </div>
+
+      {/* Team Workload Breakdown */}
+      {workloadByMember.length > 0 && (
+        <div className="safora-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <Users className="h-4 w-4 text-brand-500" />
+              Team Milestone Workload
+            </h2>
+            <span className="text-xs text-slate-400">
+              Click any member to filter their projects
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {workloadByMember.map((w) => {
+              const pct = w.total ? Math.round((w.done / w.total) * 100) : 0;
+              const isSelected = memberFilter === w.name;
+              return (
+                <button
+                  key={w.name}
+                  type="button"
+                  onClick={() => setMemberFilter(isSelected ? 'all' : w.name)}
+                  className={`rounded-xl border p-3 text-left transition ${
+                    isSelected
+                      ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-500/10'
+                      : 'border-slate-100 bg-slate-50/70 hover:border-brand-300 dark:border-slate-800 dark:bg-slate-800/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 truncate text-xs font-bold text-slate-800 dark:text-slate-100">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-teal-700 text-[9px] font-bold text-white">
+                        {initialsOf(w.name)}
+                      </span>
+                      <span className="truncate">{w.name}</span>
+                    </span>
+                    <span className="text-[11px] font-bold tabular-nums text-brand-600 dark:text-brand-400">
+                      {w.done}/{w.total}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div
+                      className={`h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-brand-500'}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Search & Team Filter */}
       <div className="safora-card flex flex-wrap items-center gap-3 p-4">
