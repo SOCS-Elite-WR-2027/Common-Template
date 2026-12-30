@@ -49,6 +49,41 @@ export function riskLabel(score: number): {
   };
 }
 
+export type PriorityLevel = 'P1 Urgent' | 'P2 High' | 'P3 Medium' | 'P4 Low';
+
+export function computePriority(score: number): {
+  level: PriorityLevel;
+  sla: string;
+  colorClass: string;
+} {
+  if (score >= 15) {
+    return {
+      level: 'P1 Urgent',
+      sla: 'Immediate (<4h)',
+      colorClass: 'bg-rose-600 text-white',
+    };
+  }
+  if (score >= 10) {
+    return {
+      level: 'P2 High',
+      sla: 'Within 24h',
+      colorClass: 'bg-orange-500 text-white',
+    };
+  }
+  if (score >= 5) {
+    return {
+      level: 'P3 Medium',
+      sla: 'Within 7 days',
+      colorClass: 'bg-amber-400 text-slate-950',
+    };
+  }
+  return {
+    level: 'P4 Low',
+    sla: 'Within 30 days',
+    colorClass: 'bg-emerald-500 text-white',
+  };
+}
+
 export function exportCsv(filename: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);

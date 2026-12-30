@@ -1,14 +1,20 @@
 import React from 'react';
 import {
   Activity,
+  Radio,
   AlertTriangle,
   ClipboardCheck,
   FileKey2,
   ShieldAlert,
+  Scale,
   CheckSquare,
+  FolderKanban,
+  Gauge,
+  ListTodo,
   GraduationCap,
   Wrench,
   Siren,
+  BookOpen,
   BarChart3,
   ShieldCheck,
   ChevronLeft,
@@ -90,14 +96,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Command Center', group: 'Core', icon: Activity },
+    { id: 'monitoring', label: 'Live Monitoring', group: 'Core', icon: Radio },
     { id: 'incidents', label: 'Incidents', group: 'Core', icon: AlertTriangle, badge: counts.openIncidents },
     { id: 'inspections', label: 'Inspections', group: 'Core', icon: ClipboardCheck },
     { id: 'permits', label: 'Permit to Work', group: 'Operations', icon: FileKey2, badge: counts.pendingPermits },
     { id: 'hazards', label: 'Hazard Register', group: 'Operations', icon: ShieldAlert },
+    { id: 'risk', label: 'Risk Assessment', group: 'Operations', icon: Scale },
     { id: 'capa', label: 'CAPA Actions', group: 'Operations', icon: CheckSquare, badge: counts.openCapa },
+    { id: 'projects', label: 'Project Progress', group: 'Operations', icon: FolderKanban },
+    { id: 'readiness', label: 'Readiness Scores', group: 'Operations', icon: Gauge },
+    { id: 'actions', label: 'Action Plans', group: 'Operations', icon: ListTodo },
     { id: 'training', label: 'Training & Certs', group: 'People & Assets', icon: GraduationCap, badge: counts.overdueTraining },
     { id: 'assets', label: 'Safety Assets', group: 'People & Assets', icon: Wrench },
     { id: 'emergency', label: 'Emergency Resp.', group: 'People & Assets', icon: Siren },
+    { id: 'resources', label: 'Safety Resources', group: 'People & Assets', icon: BookOpen },
     ...(isAdmin
       ? [
           { id: 'reports' as ModuleId, label: 'Reports & Export', group: 'Administration', icon: BarChart3 },

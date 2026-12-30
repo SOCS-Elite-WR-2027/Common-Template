@@ -10,6 +10,8 @@ import {
   ModuleId,
   Permit,
   PermitStatus,
+  ReadinessAssessment,
+  SafetyProject,
   SaforaState,
   SiteId,
 } from './types/safety';
@@ -18,14 +20,20 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Topbar } from './components/layout/Topbar';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { DashboardView } from './views/DashboardView';
+import { MonitoringView } from './views/MonitoringView';
 import { IncidentsView } from './views/IncidentsView';
 import { InspectionsView } from './views/InspectionsView';
 import { PermitsView } from './views/PermitsView';
 import { HazardsView } from './views/HazardsView';
+import { RiskAssessmentView } from './views/RiskAssessmentView';
 import { CapaView } from './views/CapaView';
+import { ProjectsView } from './views/ProjectsView';
+import { ReadinessView } from './views/ReadinessView';
+import { ActionPlanView } from './views/ActionPlanView';
 import { TrainingView } from './views/TrainingView';
 import { AssetsView } from './views/AssetsView';
 import { EmergencyView } from './views/EmergencyView';
+import { SafetyResourcesView } from './views/SafetyResourcesView';
 import { ReportsView } from './views/ReportsView';
 import { AccessDeniedCard, AdminUsersView } from './views/AdminUsersView';
 import { LoginView } from './views/LoginView';
@@ -39,7 +47,13 @@ function loadInitialState(): SaforaState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw) as SaforaState;
+      const parsed = JSON.parse(raw) as Partial<SaforaState>;
+      return {
+        ...INITIAL_STATE,
+        ...parsed,
+        projects: parsed.projects ?? INITIAL_STATE.projects,
+        readiness: parsed.readiness ?? INITIAL_STATE.readiness,
+      };
     }
   } catch {
     // ignore storage errors
@@ -218,6 +232,48 @@ export default function App() {
     showToast(`${id} advanced to "${status}".`);
   };
 
+  const handleAddProject = (project: SafetyProject) => {
+    setState((prev) => ({
+      ...prev,
+      projects: [project, ...prev.projects],
+    }));
+    showToast(`Project ${project.id} created.`);
+  };
+
+  const handleAddReadiness = (assessment: ReadinessAssessment) => {
+    setState((prev) => ({
+      ...prev,
+      readiness: [assessment, ...prev.readiness],
+    }));
+    showToast(`Readiness assessment ${assessment.id} saved (${assessment.overallScore}%).`);
+  };
+
+  const handleUpdateProject = (
+    projectId: string,
+    updater: (project: SafetyProject) => SafetyProject
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) => (p.id === projectId ? updater(p) : p)),
+    }));
+  };
+
+  const handleToggleMilestone = (projectId: string, milestoneId: string) => {
+    setState((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              milestones: p.milestones.map((m) =>
+                m.id === milestoneId ? { ...m, done: !m.done } : m
+              ),
+            }
+          : p
+      ),
+    }));
+  };
+
   const handleRenewTraining = (id: string) => {
     const today = new Date();
     const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
@@ -333,6 +389,29 @@ export default function App() {
               darkMode={darkMode}
             />
           )}
+          {activeModule === 'monitoring' && (
+            <MonitoringView
+              siteFilter={siteFilter}
+              onEscalateAlert={(title, sId, area) => {
+                handleAddIncident({
+                  id: `INC-${Math.floor(2500 + Math.random() * 499)}`,
+                  title,
+                  siteId: sId,
+                  area,
+                  type: 'Environmental',
+                  severity: 'High',
+                  status: 'Open',
+                  reportedBy: user.name,
+                  reportedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                  description: 'Automatically escalated from Live Safety Status Monitoring alert.',
+                  immediateAction: 'Zone flagged for immediate inspection and containment.',
+                  injuries: 0,
+                  recordable: false,
+                });
+                setActiveModule('incidents');
+              }}
+            />
+          )}
           {activeModule === 'incidents' && (
             <IncidentsView
               incidents={state.incidents}
@@ -368,6 +447,15 @@ export default function App() {
               isAdmin={isAdmin}
             />
           )}
+          {activeModule === 'risk' && (
+            <RiskAssessmentView
+              hazards={state.hazards}
+              siteFilter={siteFilter}
+              isAdmin={isAdmin}
+              onAddHazard={handleAddHazard}
+              onEscalateCapa={handleAddCapa}
+            />
+          )}
           {activeModule === 'capa' && (
             <CapaView
               actions={state.capa}
@@ -376,6 +464,27 @@ export default function App() {
               onUpdateStatus={handleUpdateCapaStatus}
               isAdmin={isAdmin}
             />
+          )}
+          {activeModule === 'projects' && (
+            <ProjectsView
+              projects={state.projects}
+              siteFilter={siteFilter}
+              isAdmin={isAdmin}
+              onAddProject={handleAddProject}
+              onToggleMilestone={handleToggleMilestone}
+              onUpdateProject={handleUpdateProject}
+            />
+          )}
+          {activeModule === 'readiness' && (
+            <ReadinessView
+              assessments={state.readiness}
+              siteFilter={siteFilter}
+              darkMode={darkMode}
+              onAdd={handleAddReadiness}
+            />
+          )}
+          {activeModule === 'actions' && (
+            <ActionPlanView siteFilter={siteFilter} isAdmin={isAdmin} />
           )}
           {activeModule === 'training' && (
             <TrainingView
@@ -393,6 +502,7 @@ export default function App() {
             />
           )}
           {activeModule === 'emergency' && <EmergencyView />}
+          {activeModule === 'resources' && <SafetyResourcesView />}
           {activeModule === 'reports' &&
             (isAdmin ? <ReportsView state={state} /> : <AccessDeniedCard />)}
           {activeModule === 'admin' &&

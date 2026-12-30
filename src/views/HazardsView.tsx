@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, RotateCcw, ArrowRight } from 'lucide-react';
+import { Plus, RotateCcw, ArrowRight, Search, Zap } from 'lucide-react';
 import { ControlType, Hazard, SiteId } from '../types/safety';
 import { SITES } from '../data/seedData';
 import { Modal } from '../components/ui/Badges';
@@ -15,6 +15,48 @@ interface HazardsViewProps {
 const LIKELIHOOD_LABELS = ['Rare', 'Unlikely', 'Possible', 'Likely', 'Almost Certain'];
 const SEVERITY_LABELS = ['Negligible', 'Minor', 'Moderate', 'Major', 'Catastrophic'];
 
+const QUICK_HAZARD_TEMPLATES: {
+  title: string;
+  category: string;
+  likelihood: 1 | 2 | 3 | 4 | 5;
+  severity: 1 | 2 | 3 | 4 | 5;
+  controlType: ControlType;
+  controls: string;
+}[] = [
+  {
+    title: 'Hydraulic Oil Leak on Walkway',
+    category: 'Mechanical / Stored Energy',
+    likelihood: 4,
+    severity: 4,
+    controlType: 'Engineering',
+    controls: 'Deploy spill containment pads, isolate line, inspect hose couplings.',
+  },
+  {
+    title: 'Elevated Tool Drop Hazard',
+    category: 'Working at Height',
+    likelihood: 3,
+    severity: 4,
+    controlType: 'Administrative',
+    controls: 'Mandatory tool lanyards & barricaded ground drop-zone.',
+  },
+  {
+    title: 'Blind Forklift Corner',
+    category: 'Mobile Equipment',
+    likelihood: 3,
+    severity: 4,
+    controlType: 'Engineering',
+    controls: 'Install convex mirrors, blue-spot LEDs, and floor crossing strobe.',
+  },
+  {
+    title: 'Unlabeled Arc-Flash Panel',
+    category: 'Electrical',
+    likelihood: 2,
+    severity: 5,
+    controlType: 'Engineering',
+    controls: 'Restrict access to NFPA 70E certified electricians & relabel panel.',
+  },
+];
+
 export const HazardsView: React.FC<HazardsViewProps> = ({
   hazards,
   siteFilter,
@@ -22,6 +64,8 @@ export const HazardsView: React.FC<HazardsViewProps> = ({
   isAdmin = true,
 }) => {
   const [selectedCell, setSelectedCell] = useState<{ l: number; s: number } | null>(null);
+  const [search, setSearch] = useState('');
+  const [controlFilter, setControlFilter] = useState<'all' | ControlType>('all');
   const [modalOpen, setModalOpen] = useState(false);
 
   // Form
@@ -34,10 +78,27 @@ export const HazardsView: React.FC<HazardsViewProps> = ({
   const [controlType, setControlType] = useState<ControlType>('Engineering');
   const [controls, setControls] = useState('');
 
+  const applyTemplate = (tpl: (typeof QUICK_HAZARD_TEMPLATES)[number]) => {
+    setTitle(tpl.title);
+    setCategory(tpl.category);
+    setLikelihood(tpl.likelihood);
+    setSeverity(tpl.severity);
+    setControlType(tpl.controlType);
+    setControls(tpl.controls);
+    setModalOpen(true);
+  };
+
   const scoped = hazards.filter((h) => siteFilter === 'all' || h.siteId === siteFilter);
-  const filtered = selectedCell
-    ? scoped.filter((h) => h.likelihood === selectedCell.l && h.severity === selectedCell.s)
-    : scoped;
+  const filtered = scoped.filter((h) => {
+    const matchCell = !selectedCell || (h.likelihood === selectedCell.l && h.severity === selectedCell.s);
+    const matchSearch =
+      !search.trim() ||
+      h.title.toLowerCase().includes(search.toLowerCase()) ||
+      h.category.toLowerCase().includes(search.toLowerCase()) ||
+      h.area.toLowerCase().includes(search.toLowerCase());
+    const matchCtrl = controlFilter === 'all' || h.controlType === controlFilter;
+    return matchCell && matchSearch && matchCtrl;
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +145,27 @@ export const HazardsView: React.FC<HazardsViewProps> = ({
           </span>
         )}
       </div>
+
+      {/* Quick Hazard Identification Templates */}
+      {isAdmin && (
+        <div className="safora-card p-4">
+          <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            Quick Hazard Identification Templates
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {QUICK_HAZARD_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.title}
+                onClick={() => applyTemplate(tpl)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-brand-500/50"
+              >
+                + {tpl.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Interactive 5x5 Risk Matrix */}
       <div className="safora-card p-5">
@@ -149,6 +231,31 @@ export const HazardsView: React.FC<HazardsViewProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Search & Control Filter */}
+      <div className="safora-card flex flex-wrap items-center gap-3 p-4">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search identified hazards, categories, or areas..."
+            className="safora-input pl-9"
+          />
+        </div>
+        <select
+          value={controlFilter}
+          onChange={(e) => setControlFilter(e.target.value as 'all' | ControlType)}
+          className="safora-input w-auto"
+        >
+          <option value="all">All Control Types</option>
+          <option value="Elimination">Elimination</option>
+          <option value="Substitution">Substitution</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Administrative">Administrative</option>
+          <option value="PPE">PPE</option>
+        </select>
       </div>
 
       {/* Hazard Register Table */}

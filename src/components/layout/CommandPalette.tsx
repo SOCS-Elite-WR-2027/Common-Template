@@ -6,11 +6,17 @@ import {
   CheckSquare,
   ClipboardCheck,
   FileKey2,
+  FolderKanban,
+  Gauge,
+  ListTodo,
   GraduationCap,
   Plus,
+  Radio,
+  Scale,
   Search,
   ShieldAlert,
   Siren,
+  BookOpen,
   Wrench,
 } from 'lucide-react';
 import { ModuleId } from '../../types/safety';
@@ -24,14 +30,20 @@ interface CommandPaletteProps {
 
 const COMMANDS = [
   { id: 'dashboard', label: 'Go to Command Center', category: 'Navigation', icon: Activity },
+  { id: 'monitoring', label: 'Go to Live Safety Monitoring', category: 'Navigation', icon: Radio },
   { id: 'incidents', label: 'Go to Incidents & Near-Misses', category: 'Navigation', icon: AlertTriangle },
   { id: 'inspections', label: 'Go to Safety Inspections', category: 'Navigation', icon: ClipboardCheck },
   { id: 'permits', label: 'Go to Permit to Work (PTW)', category: 'Navigation', icon: FileKey2 },
   { id: 'hazards', label: 'Go to Hazard & Risk Register', category: 'Navigation', icon: ShieldAlert },
+  { id: 'risk', label: 'Go to Risk Assessment & Priorities', category: 'Navigation', icon: Scale },
   { id: 'capa', label: 'Go to CAPA Actions Board', category: 'Navigation', icon: CheckSquare },
+  { id: 'projects', label: 'Go to Project Progress Tracking', category: 'Navigation', icon: FolderKanban },
+  { id: 'readiness', label: 'Go to Readiness Score Tracking', category: 'Navigation', icon: Gauge },
+  { id: 'actions', label: 'Go to Action Plans & Deadlines', category: 'Navigation', icon: ListTodo },
   { id: 'training', label: 'Go to Training & Certifications', category: 'Navigation', icon: GraduationCap },
   { id: 'assets', label: 'Go to Safety Equipment & Assets', category: 'Navigation', icon: Wrench },
   { id: 'emergency', label: 'Go to Emergency Response', category: 'Navigation', icon: Siren },
+  { id: 'resources', label: 'Go to Safety Resources (First Aid & Evac)', category: 'Navigation', icon: BookOpen },
   { id: 'reports', label: 'Go to Reports & CSV Export', category: 'Navigation', icon: BarChart3 },
 ] as const;
 

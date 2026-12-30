@@ -1,13 +1,19 @@
 export type ModuleId =
   | 'dashboard'
+  | 'monitoring'
   | 'incidents'
   | 'inspections'
   | 'permits'
   | 'hazards'
+  | 'risk'
   | 'capa'
+  | 'projects'
+  | 'readiness'
+  | 'actions'
   | 'training'
   | 'assets'
   | 'emergency'
+  | 'resources'
   | 'reports'
   | 'admin';
 
@@ -199,12 +205,50 @@ export interface NotificationItem {
   module: ModuleId;
 }
 
+export interface ProjectMilestone {
+  id: string;
+  label: string;
+  done: boolean;
+  assignee?: string;
+  dueDate?: string;
+}
+
+export interface SafetyProject {
+  id: string;
+  title: string;
+  siteId: Exclude<SiteId, 'all'>;
+  owner: string;
+  team?: string[];
+  dueDate: string;
+  category: string;
+  milestones: ProjectMilestone[];
+}
+
+export interface ReadinessDomainScore {
+  domain: string;
+  score: number; // 0-100
+}
+
+export interface ReadinessAssessment {
+  id: string;
+  title: string;
+  siteId: Exclude<SiteId, 'all'>;
+  assessor: string;
+  date: string;
+  overallScore: number;
+  grade: 'Ready' | 'Conditional' | 'Not Ready';
+  domains: ReadinessDomainScore[];
+  notes?: string;
+}
+
 export interface SaforaState {
   incidents: Incident[];
   inspections: Inspection[];
   permits: Permit[];
   hazards: Hazard[];
   capa: CapaAction[];
+  projects: SafetyProject[];
+  readiness: ReadinessAssessment[];
   training: TrainingRecord[];
   assets: SafetyAsset[];
   notifications: NotificationItem[];
