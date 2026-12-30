@@ -25,6 +25,7 @@ class _AppShellState extends State<AppShell> {
       HomeScreen(
         parkService: _parkService,
         onFavoritesChanged: _onFavoritesChanged,
+        onNavigateToSaved: () => setState(() => _selectedIndex = 1),
       ),
       FavoritesScreen(
         parkService: _parkService,

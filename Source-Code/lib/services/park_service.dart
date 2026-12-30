@@ -1,5 +1,35 @@
 import '../models/dog_park.dart';
 
+class DogCafe {
+  const DogCafe({
+    required this.name,
+    required this.distanceKm,
+    required this.rating,
+    required this.tag,
+  });
+
+  final String name;
+  final double distanceKm;
+  final double rating;
+  final String tag;
+}
+
+class DogTrail {
+  const DogTrail({
+    required this.name,
+    required this.lengthKm,
+    required this.difficulty,
+    required this.rating,
+    required this.isOffLeash,
+  });
+
+  final String name;
+  final double lengthKm;
+  final String difficulty;
+  final double rating;
+  final bool isOffLeash;
+}
+
 class ParkService {
   static const List<DogPark> _sampleParks = [
     DogPark(
@@ -58,6 +88,51 @@ class ParkService {
     ),
   ];
 
+  static const List<DogCafe> _sampleCafes = [
+    DogCafe(
+      name: 'Bark & Brew Patio',
+      distanceKm: 0.6,
+      rating: 4.9,
+      tag: 'Puppuccinos',
+    ),
+    DogCafe(
+      name: 'The Green Paws Cafe',
+      distanceKm: 1.4,
+      rating: 4.7,
+      tag: 'Garden Seating',
+    ),
+    DogCafe(
+      name: 'Tailwag Espresso',
+      distanceKm: 2.3,
+      rating: 4.6,
+      tag: 'Water Bowls',
+    ),
+  ];
+
+  static const List<DogTrail> _sampleTrails = [
+    DogTrail(
+      name: 'Cedar Creek Loop',
+      lengthKm: 3.2,
+      difficulty: 'Easy',
+      rating: 4.8,
+      isOffLeash: true,
+    ),
+    DogTrail(
+      name: 'Meadow Ridge Path',
+      lengthKm: 5.0,
+      difficulty: 'Moderate',
+      rating: 4.7,
+      isOffLeash: false,
+    ),
+    DogTrail(
+      name: 'Pinewood River Walk',
+      lengthKm: 2.4,
+      difficulty: 'Easy',
+      rating: 4.6,
+      isOffLeash: true,
+    ),
+  ];
+
   final Set<String> _favoriteIds = {};
 
   List<DogPark> getParks({
@@ -79,6 +154,10 @@ class ParkService {
           park.amenities.any((a) => a.toLowerCase().contains(normalized));
     }).toList();
   }
+
+  List<DogCafe> getRecommendedCafes() => _sampleCafes;
+
+  List<DogTrail> getPopularTrails() => _sampleTrails;
 
   List<DogPark> getFavoriteParks() {
     return _sampleParks.where((park) => _favoriteIds.contains(park.id)).toList();

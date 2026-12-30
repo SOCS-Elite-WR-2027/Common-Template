@@ -12,7 +12,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Green Valley Dog Park'), findsOneWidget);
+    expect(find.text('Nearby Dog Parks'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Saved'), findsWidgets);
   });
 }
