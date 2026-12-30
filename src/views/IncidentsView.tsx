@@ -50,6 +50,7 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<Severity | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<IncidentStatus | 'all'>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'severity' | 'id' | 'status'>('newest');
   const [selected, setSelected] = useState<Incident | null>(null);
   const [rootCauseDraft, setRootCauseDraft] = useState('');
 
@@ -76,15 +77,24 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
     setRootCauseDraft(inc.rootCause ?? '');
   };
 
-  const filtered = scopedIncidents.filter((inc) => {
-    const matchSearch =
-      inc.title.toLowerCase().includes(search.toLowerCase()) ||
-      inc.id.toLowerCase().includes(search.toLowerCase()) ||
-      inc.area.toLowerCase().includes(search.toLowerCase());
-    const matchSev = severityFilter === 'all' || inc.severity === severityFilter;
-    const matchStatus = statusFilter === 'all' || inc.status === statusFilter;
-    return matchSearch && matchSev && matchStatus;
-  });
+  const sevWeight: Record<Severity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+
+  const filtered = scopedIncidents
+    .filter((inc) => {
+      const matchSearch =
+        inc.title.toLowerCase().includes(search.toLowerCase()) ||
+        inc.id.toLowerCase().includes(search.toLowerCase()) ||
+        inc.area.toLowerCase().includes(search.toLowerCase());
+      const matchSev = severityFilter === 'all' || inc.severity === severityFilter;
+      const matchStatus = statusFilter === 'all' || inc.status === statusFilter;
+      return matchSearch && matchSev && matchStatus;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'severity') return sevWeight[a.severity] - sevWeight[b.severity];
+      if (sortBy === 'id') return b.id.localeCompare(a.id);
+      if (sortBy === 'status') return a.status.localeCompare(b.status);
+      return b.reportedAt.localeCompare(a.reportedAt);
+    });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,6 +229,17 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
           <option value="Investigating">Investigating</option>
           <option value="Pending CAPA">Pending CAPA</option>
           <option value="Closed">Closed</option>
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as 'newest' | 'severity' | 'id' | 'status')}
+          className="safora-input w-auto"
+          aria-label="Sort incidents"
+        >
+          <option value="newest">Sort: Newest</option>
+          <option value="severity">Sort: Severity</option>
+          <option value="status">Sort: Status</option>
+          <option value="id">Sort: Event ID</option>
         </select>
       </div>
 

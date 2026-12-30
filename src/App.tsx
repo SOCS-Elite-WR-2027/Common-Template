@@ -537,8 +537,16 @@ export default function App() {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        onNavigate={setActiveModule}
+        onNavigate={(mod) => {
+          if (!canAccessModule(user.accessLevel, mod)) {
+            showToast('Admin access required for that module.');
+            return;
+          }
+          setActiveModule(mod);
+        }}
         onQuickReport={handleQuickReport}
+        state={state}
+        isAdmin={isAdmin}
       />
 
       {/* Toast Notification */}

@@ -46,19 +46,27 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | InspectionStatus>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'score-desc' | 'score-asc' | 'findings'>('newest');
   const [selected, setSelected] = useState<Inspection | null>(null);
 
-  const filtered = inspections.filter((i) => {
-    const matchSite = siteFilter === 'all' || i.siteId === siteFilter;
-    const matchStatus = statusFilter === 'all' || i.status === statusFilter;
-    const matchSearch =
-      !search.trim() ||
-      i.title.toLowerCase().includes(search.toLowerCase()) ||
-      i.id.toLowerCase().includes(search.toLowerCase()) ||
-      i.inspector.toLowerCase().includes(search.toLowerCase()) ||
-      i.area.toLowerCase().includes(search.toLowerCase());
-    return matchSite && matchStatus && matchSearch;
-  });
+  const filtered = inspections
+    .filter((i) => {
+      const matchSite = siteFilter === 'all' || i.siteId === siteFilter;
+      const matchStatus = statusFilter === 'all' || i.status === statusFilter;
+      const matchSearch =
+        !search.trim() ||
+        i.title.toLowerCase().includes(search.toLowerCase()) ||
+        i.id.toLowerCase().includes(search.toLowerCase()) ||
+        i.inspector.toLowerCase().includes(search.toLowerCase()) ||
+        i.area.toLowerCase().includes(search.toLowerCase());
+      return matchSite && matchStatus && matchSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'score-desc') return b.score - a.score;
+      if (sortBy === 'score-asc') return a.score - b.score;
+      if (sortBy === 'findings') return b.findings - a.findings;
+      return b.date.localeCompare(a.date);
+    });
 
   const startInspection = (templateId: string) => {
     const tpl = INSPECTION_TEMPLATES.find((t) => t.id === templateId) ?? INSPECTION_TEMPLATES[0];
@@ -205,6 +213,19 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
           <option value="Passed">Passed</option>
           <option value="Action Required">Action Required</option>
           <option value="Failed">Failed</option>
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) =>
+            setSortBy(e.target.value as 'newest' | 'score-desc' | 'score-asc' | 'findings')
+          }
+          className="safora-input w-auto py-2 text-xs font-semibold"
+          aria-label="Sort inspections"
+        >
+          <option value="newest">Sort: Newest</option>
+          <option value="score-desc">Score: High → Low</option>
+          <option value="score-asc">Score: Low → High</option>
+          <option value="findings">Most Findings</option>
         </select>
       </div>
 

@@ -82,11 +82,12 @@ export const Topbar: React.FC<TopbarProps> = ({
         {/* Search / Command palette trigger */}
         <button
           onClick={onOpenCommand}
-          className="hidden items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-500 transition hover:border-slate-300 hover:bg-white sm:flex sm:w-64 lg:w-80 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-slate-300 hover:bg-white sm:w-64 sm:justify-start sm:gap-2.5 sm:px-3.5 lg:w-80 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700"
+          aria-label="Global search"
         >
           <Search className="h-4 w-4 shrink-0" />
-          <span className="flex-1 text-left">Search incidents, permits...</span>
-          <kbd className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+          <span className="hidden flex-1 text-left text-sm sm:inline">Search all records...</span>
+          <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline dark:border-slate-700 dark:bg-slate-800">
             Ctrl K
           </kbd>
         </button>
@@ -105,13 +106,14 @@ export const Topbar: React.FC<TopbarProps> = ({
           {accessLevel === 'admin' ? 'Admin' : 'User'}
         </span>
 
-        {/* Site Selector */}
-        <div className="relative hidden items-center md:flex">
-          <Building2 className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+        {/* Site Selector (visible on mobile & desktop) */}
+        <div className="relative flex items-center">
+          <Building2 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400 sm:left-3 sm:h-4 sm:w-4" />
           <select
             value={siteFilter}
             onChange={(e) => onSiteChange(e.target.value as SiteId)}
-            className="h-9 rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-8 text-xs font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            aria-label="Filter by site"
+            className="h-9 max-w-[130px] rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-6 text-xs font-semibold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 sm:max-w-none sm:pl-9 sm:pr-8 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
           >
             <option value="all">All Sites (4)</option>
             {SITES.map((site) => (
