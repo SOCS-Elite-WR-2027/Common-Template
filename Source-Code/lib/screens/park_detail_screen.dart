@@ -239,17 +239,20 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                       ListTile(
                         leading: Icon(
                           Icons.fence,
-                          color: park.isFenced
+                          color: park.fencingStatus == FencingStatus.fenced
                               ? AppColors.forestGreen
-                              : AppColors.mutedMoss,
+                              : park.fencingStatus == FencingStatus.partiallyFenced
+                                  ? AppColors.warmAmber
+                                  : AppColors.mutedMoss,
                         ),
-                        title: const Text('Fenced Area'),
+                        title: Text(
+                          'Fenced Area: ${park.fencingStatus.label}',
+                        ),
                         subtitle: Text(
-                          park.isFenced
-                              ? (park.hasSmallDogArea
-                                  ? 'Fully fenced with a separate small-dog area.'
-                                  : 'Fully fenced perimeter with secure entry gates.')
-                              : 'Unfenced open park. Keep dogs under close control.',
+                          park.fencingStatus == FencingStatus.fenced &&
+                                  park.hasSmallDogArea
+                              ? 'Fully fenced with a separate small-dog area.'
+                              : park.fencingStatus.description,
                         ),
                       ),
                       const Divider(height: 1),

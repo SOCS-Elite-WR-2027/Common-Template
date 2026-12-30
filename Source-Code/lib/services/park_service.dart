@@ -6,12 +6,14 @@ class DogCafe {
     required this.distanceKm,
     required this.rating,
     required this.tag,
+    this.fencingStatus = FencingStatus.unknown,
   });
 
   final String name;
   final double distanceKm;
   final double rating;
   final String tag;
+  final FencingStatus fencingStatus;
 }
 
 class DogTrail {
@@ -21,6 +23,7 @@ class DogTrail {
     required this.difficulty,
     required this.rating,
     required this.isOffLeash,
+    this.fencingStatus = FencingStatus.unknown,
   });
 
   final String name;
@@ -28,6 +31,7 @@ class DogTrail {
   final String difficulty;
   final double rating;
   final bool isOffLeash;
+  final FencingStatus fencingStatus;
 }
 
 class ParkService {
@@ -43,6 +47,7 @@ class ParkService {
       reviewCount: 214,
       isOpenNow: true,
       isFenced: true,
+      fencingStatus: FencingStatus.fenced,
       hasSmallDogArea: true,
       hasWaterStation: true,
       openingHours: '6:00 AM - 9:00 PM',
@@ -61,6 +66,7 @@ class ParkService {
       reviewCount: 158,
       isOpenNow: true,
       isFenced: true,
+      fencingStatus: FencingStatus.partiallyFenced,
       hasSmallDogArea: false,
       hasWaterStation: true,
       openingHours: '5:30 AM - 8:30 PM',
@@ -79,6 +85,7 @@ class ParkService {
       reviewCount: 96,
       isOpenNow: false,
       isFenced: false,
+      fencingStatus: FencingStatus.notFenced,
       hasSmallDogArea: true,
       hasWaterStation: false,
       openingHours: '7:00 AM - 7:00 PM',
@@ -94,18 +101,21 @@ class ParkService {
       distanceKm: 0.6,
       rating: 4.9,
       tag: 'Puppuccinos',
+      fencingStatus: FencingStatus.partiallyFenced,
     ),
     DogCafe(
       name: 'The Green Paws Cafe',
       distanceKm: 1.4,
       rating: 4.7,
       tag: 'Garden Seating',
+      fencingStatus: FencingStatus.fenced,
     ),
     DogCafe(
       name: 'Tailwag Espresso',
       distanceKm: 2.3,
       rating: 4.6,
       tag: 'Water Bowls',
+      fencingStatus: FencingStatus.unknown,
     ),
   ];
 
@@ -116,6 +126,7 @@ class ParkService {
       difficulty: 'Easy',
       rating: 4.8,
       isOffLeash: true,
+      fencingStatus: FencingStatus.notFenced,
     ),
     DogTrail(
       name: 'Meadow Ridge Path',
@@ -123,6 +134,7 @@ class ParkService {
       difficulty: 'Moderate',
       rating: 4.7,
       isOffLeash: false,
+      fencingStatus: FencingStatus.unknown,
     ),
     DogTrail(
       name: 'Pinewood River Walk',
@@ -130,6 +142,7 @@ class ParkService {
       difficulty: 'Easy',
       rating: 4.6,
       isOffLeash: true,
+      fencingStatus: FencingStatus.notFenced,
     ),
   ];
 

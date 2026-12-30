@@ -89,10 +89,15 @@ class ParkCard extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 runSpacing: 6,
-                children: park.amenities
-                    .take(3)
-                    .map((amenity) => AmenityChip(label: amenity))
-                    .toList(),
+                children: [
+                  AmenityChip(
+                    label: park.fencingStatus.label,
+                    icon: Icons.fence,
+                  ),
+                  ...park.amenities
+                      .take(2)
+                      .map((amenity) => AmenityChip(label: amenity)),
+                ],
               ),
             ],
           ),
