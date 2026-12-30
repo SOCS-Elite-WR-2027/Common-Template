@@ -2,6 +2,26 @@
 
 ---
 
+## [51bb1d1] - 2026-12-30 15:30:20 IST
+
+- **Progression**: `1480d97` --> `3366a88` --> `51bb1d1`
+- **Old Commit Hash**: `1480d97`
+- **New Commit Hash**: `51bb1d1`
+- **Timestamp (IST)**: `2026-12-30 15:30:20 IST`
+- **Commit Message**: `Add interactive map.`
+
+### Progression Summary
+Upgraded `ExploreMapScreen` into an interactive pan/zoom map using `InteractiveViewer` and a custom styled park map canvas.
+Added category-colored location markers for dog parks, dog-friendly cafes, and trails with filter chips (`All`, `Parks`, `Cafes`, `Trails`) and a selectable bottom details sheet.
+Added location permission state handling with retry banner and recenter button, and verified `flutter test` passes.
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [1480d97] - 2026-12-30 15:26:40 IST
 
 - **Progression**: `476ed2b` --> `96c65df` --> `1480d97`
