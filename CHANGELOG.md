@@ -2,6 +2,26 @@
 
 ---
 
+## [208853f] - 2026-12-30 15:32:00 IST
+
+- **Progression**: `51bb1d1` --> `fcb1cb5` --> `208853f`
+- **Old Commit Hash**: `51bb1d1`
+- **New Commit Hash**: `208853f`
+- **Timestamp (IST)**: `2026-12-30 15:32:00 IST`
+- **Commit Message**: `Add search functionality.`
+
+### Progression Summary
+Extended `ParkService` to filter dog parks, recommended cafes, and popular trails by name, location/address, amenities, tags, and category (`park`, `cafe`, `trail`).
+Updated `HomeScreen` to apply search across all three sections, display a combined result count summary, and show a clear empty-results state with a `Clear search` button.
+Verified with `flutter analyze` (no issues found) and `flutter test` (all tests passed).
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [51bb1d1] - 2026-12-30 15:30:20 IST
 
 - **Progression**: `1480d97` --> `3366a88` --> `51bb1d1`
