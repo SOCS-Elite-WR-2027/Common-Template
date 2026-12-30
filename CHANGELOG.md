@@ -2,6 +2,26 @@
 
 ---
 
+## [83b27ff] - 2026-12-30 15:07:10 IST
+
+- **Progression**: `dc02976` --> `620c28b` --> `83b27ff`
+- **Old Commit Hash**: `dc02976`
+- **New Commit Hash**: `83b27ff`
+- **Timestamp (IST)**: `2026-12-30 15:07:10 IST`
+- **Commit Message**: `Add application theme.`
+
+### Progression Summary
+Added the `DogParksNear` design system in `Source-Code/lib/theme/app_theme.dart` using green, white, and natural earthy colors.
+Defined consistent color, spacing, radius, and typography tokens along with styled cards, buttons, inputs, chips, app bar, icons, and navigation bar themes.
+Applied `AppTheme.lightTheme` in `Source-Code/lib/main.dart` and verified with `flutter analyze` and `flutter test` (all passing).
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [dc02976] - 2026-12-30 15:05:30 IST
 
 - **Progression**: `4138a5b` --> `8b5fb1e` --> `dc02976`
