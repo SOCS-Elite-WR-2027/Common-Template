@@ -2,6 +2,26 @@
 
 ---
 
+## [9a9c3ca] - 2026-12-30 15:11:20 IST
+
+- **Progression**: `83b27ff` --> `a07545a` --> `9a9c3ca`
+- **Old Commit Hash**: `83b27ff`
+- **New Commit Hash**: `9a9c3ca`
+- **Timestamp (IST)**: `2026-12-30 15:11:20 IST`
+- **Commit Message**: `Add app icon and splash screen.`
+
+### Progression Summary
+Added dog and green park themed `app_icon.png` and `splash_logo.png` assets under `Source-Code/assets/`.
+Generated resized Android launcher icons across all `mipmap-*` densities and configured the warm cream Android launch background.
+Added the Flutter `SplashScreen` widget, wired it as the initial route in `main.dart`, and verified with `flutter analyze` and `flutter test` (all passing).
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [83b27ff] - 2026-12-30 15:07:10 IST
 
 - **Progression**: `dc02976` --> `620c28b` --> `83b27ff`
