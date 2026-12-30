@@ -141,6 +141,7 @@ class ParkService {
     bool smallDogOnly = false,
     bool waterOnly = false,
     bool openNowOnly = false,
+    double? maxDistanceKm,
   }) {
     final normalized = query.trim().toLowerCase();
     return _sampleParks.where((park) {
@@ -148,6 +149,7 @@ class ParkService {
       if (smallDogOnly && !park.hasSmallDogArea) return false;
       if (waterOnly && !park.hasWaterStation) return false;
       if (openNowOnly && !park.isOpenNow) return false;
+      if (maxDistanceKm != null && park.distanceKm > maxDistanceKm) return false;
       if (normalized.isEmpty) return true;
       return park.name.toLowerCase().contains(normalized) ||
           park.address.toLowerCase().contains(normalized) ||
@@ -157,10 +159,14 @@ class ParkService {
     }).toList();
   }
 
-  List<DogCafe> getRecommendedCafes({String query = ''}) {
+  List<DogCafe> getRecommendedCafes({
+    String query = '',
+    double? maxDistanceKm,
+  }) {
     final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) return _sampleCafes;
     return _sampleCafes.where((cafe) {
+      if (maxDistanceKm != null && cafe.distanceKm > maxDistanceKm) return false;
+      if (normalized.isEmpty) return true;
       return cafe.name.toLowerCase().contains(normalized) ||
           cafe.tag.toLowerCase().contains(normalized) ||
           'cafe'.contains(normalized) ||
@@ -168,10 +174,16 @@ class ParkService {
     }).toList();
   }
 
-  List<DogTrail> getPopularTrails({String query = ''}) {
+  List<DogTrail> getPopularTrails({
+    String query = '',
+    bool offLeashOnly = false,
+    double? maxDistanceKm,
+  }) {
     final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) return _sampleTrails;
     return _sampleTrails.where((trail) {
+      if (offLeashOnly && !trail.isOffLeash) return false;
+      if (maxDistanceKm != null && trail.lengthKm > maxDistanceKm) return false;
+      if (normalized.isEmpty) return true;
       return trail.name.toLowerCase().contains(normalized) ||
           trail.difficulty.toLowerCase().contains(normalized) ||
           'trail'.contains(normalized) ||

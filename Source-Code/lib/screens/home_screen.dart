@@ -34,6 +34,219 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _smallDogOnly = false;
   bool _waterOnly = false;
   bool _openNowOnly = false;
+  bool _offLeashOnly = false;
+  bool _showParks = true;
+  bool _showCafes = true;
+  bool _showTrails = true;
+  double? _maxDistanceKm;
+
+  int get _activeFilterCount {
+    var count = 0;
+    if (_fencedOnly) count++;
+    if (_smallDogOnly) count++;
+    if (_waterOnly) count++;
+    if (_openNowOnly) count++;
+    if (_offLeashOnly) count++;
+    if (!_showParks || !_showCafes || !_showTrails) count++;
+    if (_maxDistanceKm != null) count++;
+    return count;
+  }
+
+  void _clearAllFilters() {
+    setState(() {
+      _fencedOnly = false;
+      _smallDogOnly = false;
+      _waterOnly = false;
+      _openNowOnly = false;
+      _offLeashOnly = false;
+      _showParks = true;
+      _showCafes = true;
+      _showTrails = true;
+      _maxDistanceKm = null;
+    });
+  }
+
+  void _openFiltersSheet() {
+    var fenced = _fencedOnly;
+    var smallDog = _smallDogOnly;
+    var water = _waterOnly;
+    var openNow = _openNowOnly;
+    var offLeash = _offLeashOnly;
+    var showParks = _showParks;
+    var showCafes = _showCafes;
+    var showTrails = _showTrails;
+    var maxDistance = _maxDistanceKm;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Filters',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            setModalState(() {
+                              fenced = false;
+                              smallDog = false;
+                              water = false;
+                              openNow = false;
+                              offLeash = false;
+                              showParks = true;
+                              showCafes = true;
+                              showTrails = true;
+                              maxDistance = null;
+                            });
+                          },
+                          child: const Text('Clear All'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Categories',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        FilterChip(
+                          label: const Text('Parks'),
+                          selected: showParks,
+                          onSelected: (v) => setModalState(() => showParks = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Cafes'),
+                          selected: showCafes,
+                          onSelected: (v) => setModalState(() => showCafes = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Trails'),
+                          selected: showTrails,
+                          onSelected: (v) => setModalState(() => showTrails = v),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'Amenities & Rules',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        FilterChip(
+                          label: const Text('Fenced Areas'),
+                          selected: fenced,
+                          onSelected: (v) => setModalState(() => fenced = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Water Access'),
+                          selected: water,
+                          onSelected: (v) => setModalState(() => water = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Small Dogs'),
+                          selected: smallDog,
+                          onSelected: (v) => setModalState(() => smallDog = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Open Now'),
+                          selected: openNow,
+                          onSelected: (v) => setModalState(() => openNow = v),
+                        ),
+                        FilterChip(
+                          label: const Text('Off-leash Rules'),
+                          selected: offLeash,
+                          onSelected: (v) => setModalState(() => offLeash = v),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'Max Distance',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Any'),
+                          selected: maxDistance == null,
+                          onSelected: (_) =>
+                              setModalState(() => maxDistance = null),
+                        ),
+                        ChoiceChip(
+                          label: const Text('1 km'),
+                          selected: maxDistance == 1.0,
+                          onSelected: (_) =>
+                              setModalState(() => maxDistance = 1.0),
+                        ),
+                        ChoiceChip(
+                          label: const Text('2.5 km'),
+                          selected: maxDistance == 2.5,
+                          onSelected: (_) =>
+                              setModalState(() => maxDistance = 2.5),
+                        ),
+                        ChoiceChip(
+                          label: const Text('5 km'),
+                          selected: maxDistance == 5.0,
+                          onSelected: (_) =>
+                              setModalState(() => maxDistance = 5.0),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _fencedOnly = fenced;
+                            _smallDogOnly = smallDog;
+                            _waterOnly = water;
+                            _openNowOnly = openNow;
+                            _offLeashOnly = offLeash;
+                            _showParks = showParks;
+                            _showCafes = showCafes;
+                            _showTrails = showTrails;
+                            _maxDistanceKm = maxDistance;
+                          });
+                          Navigator.of(sheetContext).pop();
+                        },
+                        child: const Text('Apply Filters'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -73,15 +286,29 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final query = _searchController.text;
     final hasQuery = query.trim().isNotEmpty;
-    final parks = widget.parkService.getParks(
-      query: query,
-      fencedOnly: _fencedOnly,
-      smallDogOnly: _smallDogOnly,
-      waterOnly: _waterOnly,
-      openNowOnly: _openNowOnly,
-    );
-    final cafes = widget.parkService.getRecommendedCafes(query: query);
-    final trails = widget.parkService.getPopularTrails(query: query);
+    final parks = _showParks
+        ? widget.parkService.getParks(
+            query: query,
+            fencedOnly: _fencedOnly,
+            smallDogOnly: _smallDogOnly,
+            waterOnly: _waterOnly,
+            openNowOnly: _openNowOnly,
+            maxDistanceKm: _maxDistanceKm,
+          )
+        : <DogPark>[];
+    final cafes = _showCafes
+        ? widget.parkService.getRecommendedCafes(
+            query: query,
+            maxDistanceKm: _maxDistanceKm,
+          )
+        : <DogCafe>[];
+    final trails = _showTrails
+        ? widget.parkService.getPopularTrails(
+            query: query,
+            offLeashOnly: _offLeashOnly,
+            maxDistanceKm: _maxDistanceKm,
+          )
+        : <DogTrail>[];
     final totalResults = parks.length + cafes.length + trails.length;
 
     return Scaffold(
@@ -114,22 +341,38 @@ class _HomeScreenState extends State<HomeScreen> {
                           horizontal: AppSpacing.md,
                           vertical: AppSpacing.sm,
                         ),
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            hintText: 'Search dog parks, cafes, or trails',
-                            prefixIcon: const Icon(Icons.search),
-                            suffixIcon: _searchController.text.isEmpty
-                                ? null
-                                : IconButton(
-                                    icon: const Icon(Icons.clear),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() {});
-                                    },
-                                  ),
-                          ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _searchController,
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  hintText: 'Search dog parks, cafes, or trails',
+                                  prefixIcon: const Icon(Icons.search),
+                                  suffixIcon: _searchController.text.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          icon: const Icon(Icons.clear),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() {});
+                                          },
+                                        ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            OutlinedButton.icon(
+                              onPressed: _openFiltersSheet,
+                              icon: const Icon(Icons.tune, size: 18),
+                              label: Text(
+                                _activeFilterCount > 0
+                                    ? 'Filters ($_activeFilterCount)'
+                                    : 'Filters',
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -244,6 +487,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               selected: _waterOnly,
                               onSelected: (v) => setState(() => _waterOnly = v),
                             ),
+                            if (_activeFilterCount > 0) ...[
+                              const SizedBox(width: AppSpacing.sm),
+                              ActionChip(
+                                label: const Text('Clear Filters'),
+                                avatar: const Icon(Icons.close, size: 16),
+                                onPressed: _clearAllFilters,
+                              ),
+                            ],
                           ],
                         ),
                       ),
