@@ -10,12 +10,14 @@ import {
   Wrench,
   Siren,
   BarChart3,
+  ShieldCheck,
   ChevronLeft,
   ChevronRight,
   LogOut,
   X,
 } from 'lucide-react';
 import { ModuleId } from '../../types/safety';
+import { AccessLevel } from '../../utils/rbac';
 
 export interface NavItem {
   id: ModuleId;
@@ -42,6 +44,7 @@ interface SidebarProps {
     name: string;
     role: string;
     initials: string;
+    accessLevel: AccessLevel;
   };
   onLogout: () => void;
 }
@@ -83,6 +86,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   user,
   onLogout,
 }) => {
+  const isAdmin = user.accessLevel === 'admin';
+
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Command Center', group: 'Core', icon: Activity },
     { id: 'incidents', label: 'Incidents', group: 'Core', icon: AlertTriangle, badge: counts.openIncidents },
@@ -93,10 +98,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'training', label: 'Training & Certs', group: 'People & Assets', icon: GraduationCap, badge: counts.overdueTraining },
     { id: 'assets', label: 'Safety Assets', group: 'People & Assets', icon: Wrench },
     { id: 'emergency', label: 'Emergency Resp.', group: 'People & Assets', icon: Siren },
-    { id: 'reports', label: 'Reports & Export', group: 'Analytics', icon: BarChart3 },
+    ...(isAdmin
+      ? [
+          { id: 'reports' as ModuleId, label: 'Reports & Export', group: 'Administration', icon: BarChart3 },
+          { id: 'admin' as ModuleId, label: 'Access Control', group: 'Administration', icon: ShieldCheck },
+        ]
+      : []),
   ];
 
-  const groups = ['Core', 'Operations', 'People & Assets', 'Analytics'];
+  const groups = isAdmin
+    ? ['Core', 'Operations', 'People & Assets', 'Administration']
+    : ['Core', 'Operations', 'People & Assets'];
 
   const renderContent = (isMobile = false) => (
     <div className="flex h-full flex-col bg-white dark:bg-slate-925">
@@ -184,9 +196,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {user.initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                {user.name}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                  {user.name}
+                </p>
+                <span
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                    isAdmin
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                  }`}
+                >
+                  {isAdmin ? 'Admin' : 'User'}
+                </span>
+              </div>
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                 {user.role}
               </p>

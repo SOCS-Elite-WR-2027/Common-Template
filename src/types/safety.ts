@@ -8,7 +8,8 @@ export type ModuleId =
   | 'training'
   | 'assets'
   | 'emergency'
-  | 'reports';
+  | 'reports'
+  | 'admin';
 
 export type SiteId = 'all' | 'austin' | 'houston' | 'denver' | 'detroit';
 

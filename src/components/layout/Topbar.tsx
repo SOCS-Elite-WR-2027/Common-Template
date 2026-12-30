@@ -12,9 +12,12 @@ import {
   AlertTriangle,
   Info,
   CheckCircle2,
+  Shield,
+  User as UserIcon,
 } from 'lucide-react';
 import { ModuleId, NotificationItem, SiteId } from '../../types/safety';
 import { SITES } from '../../data/seedData';
+import { AccessLevel } from '../../utils/rbac';
 
 interface TopbarProps {
   siteFilter: SiteId;
@@ -27,6 +30,7 @@ interface TopbarProps {
   notifications: NotificationItem[];
   onMarkAllRead: () => void;
   onNavigate: (module: ModuleId) => void;
+  accessLevel: AccessLevel;
 }
 
 export const Topbar: React.FC<TopbarProps> = ({
@@ -40,6 +44,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   notifications,
   onMarkAllRead,
   onNavigate,
+  accessLevel,
 }) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -88,6 +93,18 @@ export const Topbar: React.FC<TopbarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-2.5">
+        {/* Role Badge */}
+        <span
+          className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider sm:inline-flex ${
+            accessLevel === 'admin'
+              ? 'bg-amber-500/15 text-amber-700 ring-1 ring-inset ring-amber-500/25 dark:text-amber-300'
+              : 'bg-sky-500/15 text-sky-700 ring-1 ring-inset ring-sky-500/25 dark:text-sky-300'
+          }`}
+        >
+          {accessLevel === 'admin' ? <Shield className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
+          {accessLevel === 'admin' ? 'Admin' : 'User'}
+        </span>
+
         {/* Site Selector */}
         <div className="relative hidden items-center md:flex">
           <Building2 className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />

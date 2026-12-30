@@ -9,12 +9,18 @@ interface HazardsViewProps {
   hazards: Hazard[];
   siteFilter: SiteId;
   onAdd: (hazard: Hazard) => void;
+  isAdmin?: boolean;
 }
 
 const LIKELIHOOD_LABELS = ['Rare', 'Unlikely', 'Possible', 'Likely', 'Almost Certain'];
 const SEVERITY_LABELS = ['Negligible', 'Minor', 'Moderate', 'Major', 'Catastrophic'];
 
-export const HazardsView: React.FC<HazardsViewProps> = ({ hazards, siteFilter, onAdd }) => {
+export const HazardsView: React.FC<HazardsViewProps> = ({
+  hazards,
+  siteFilter,
+  onAdd,
+  isAdmin = true,
+}) => {
   const [selectedCell, setSelectedCell] = useState<{ l: number; s: number } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -68,9 +74,15 @@ export const HazardsView: React.FC<HazardsViewProps> = ({ hazards, siteFilter, o
             Interactive 5×5 likelihood-by-severity risk matrix with hierarchy of controls.
           </p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="safora-btn-primary">
-          <Plus className="h-4 w-4" /> Register Hazard
-        </button>
+        {isAdmin ? (
+          <button onClick={() => setModalOpen(true)} className="safora-btn-primary">
+            <Plus className="h-4 w-4" /> Register Hazard
+          </button>
+        ) : (
+          <span className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            View-Only (User Role)
+          </span>
+        )}
       </div>
 
       {/* Interactive 5x5 Risk Matrix */}

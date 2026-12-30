@@ -26,6 +26,7 @@ interface PermitsViewProps {
   siteFilter: SiteId;
   onAdd: (permit: Permit) => void;
   onUpdateStatus: (id: string, status: PermitStatus) => void;
+  isAdmin?: boolean;
 }
 
 export const PermitsView: React.FC<PermitsViewProps> = ({
@@ -33,6 +34,7 @@ export const PermitsView: React.FC<PermitsViewProps> = ({
   siteFilter,
   onAdd,
   onUpdateStatus,
+  isAdmin = true,
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [statusTab, setStatusTab] = useState<'all' | PermitStatus>('all');
@@ -176,37 +178,45 @@ export const PermitsView: React.FC<PermitsViewProps> = ({
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
-              {permit.status === 'Pending' && (
-                <button
-                  onClick={() => onUpdateStatus(permit.id, 'Active')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Approve & Activate
-                </button>
-              )}
-              {permit.status === 'Active' && (
+              {!isAdmin ? (
+                <span className="text-xs font-medium text-slate-400">
+                  Admin approval required for status changes
+                </span>
+              ) : (
                 <>
-                  <button
-                    onClick={() => onUpdateStatus(permit.id, 'Suspended')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
-                  >
-                    <PauseCircle className="h-3.5 w-3.5" /> Suspend
-                  </button>
-                  <button
-                    onClick={() => onUpdateStatus(permit.id, 'Closed')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <XCircle className="h-3.5 w-3.5" /> Close Permit
-                  </button>
+                  {permit.status === 'Pending' && (
+                    <button
+                      onClick={() => onUpdateStatus(permit.id, 'Active')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Approve & Activate
+                    </button>
+                  )}
+                  {permit.status === 'Active' && (
+                    <>
+                      <button
+                        onClick={() => onUpdateStatus(permit.id, 'Suspended')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                      >
+                        <PauseCircle className="h-3.5 w-3.5" /> Suspend
+                      </button>
+                      <button
+                        onClick={() => onUpdateStatus(permit.id, 'Closed')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        <XCircle className="h-3.5 w-3.5" /> Close Permit
+                      </button>
+                    </>
+                  )}
+                  {permit.status === 'Suspended' && (
+                    <button
+                      onClick={() => onUpdateStatus(permit.id, 'Active')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Resume
+                    </button>
+                  )}
                 </>
-              )}
-              {permit.status === 'Suspended' && (
-                <button
-                  onClick={() => onUpdateStatus(permit.id, 'Active')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Resume
-                </button>
               )}
             </div>
           </div>

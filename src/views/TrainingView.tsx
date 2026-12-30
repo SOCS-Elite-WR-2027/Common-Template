@@ -8,9 +8,15 @@ interface TrainingViewProps {
   records: TrainingRecord[];
   siteFilter: SiteId;
   onRenew: (id: string) => void;
+  isAdmin?: boolean;
 }
 
-export const TrainingView: React.FC<TrainingViewProps> = ({ records, siteFilter, onRenew }) => {
+export const TrainingView: React.FC<TrainingViewProps> = ({
+  records,
+  siteFilter,
+  onRenew,
+  isAdmin = true,
+}) => {
   const [filter, setFilter] = useState<'all' | 'Valid' | 'Expiring Soon' | 'Overdue'>('all');
   const scoped = records.filter((r) => siteFilter === 'all' || r.siteId === siteFilter);
   const filtered = scoped.filter((r) => filter === 'all' || r.status === filter);
@@ -123,12 +129,16 @@ export const TrainingView: React.FC<TrainingViewProps> = ({ records, siteFilter,
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-right">
                     {rec.status !== 'Valid' ? (
-                      <button
-                        onClick={() => onRenew(rec.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 dark:bg-brand-500 dark:text-slate-950"
-                      >
-                        <RefreshCw className="h-3 w-3" /> Renew
-                      </button>
+                      isAdmin ? (
+                        <button
+                          onClick={() => onRenew(rec.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 dark:bg-brand-500 dark:text-slate-950"
+                        >
+                          <RefreshCw className="h-3 w-3" /> Renew
+                        </button>
+                      ) : (
+                        <span className="text-xs font-medium text-slate-400">Admin only</span>
+                      )
                     ) : (
                       <span className="text-xs font-medium text-slate-400">Up to date</span>
                     )}

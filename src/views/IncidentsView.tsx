@@ -29,6 +29,7 @@ interface IncidentsViewProps {
   onUpdateStatus: (id: string, status: IncidentStatus) => void;
   reportModalOpen: boolean;
   setReportModalOpen: (open: boolean) => void;
+  isAdmin?: boolean;
 }
 
 export const IncidentsView: React.FC<IncidentsViewProps> = ({
@@ -38,6 +39,7 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
   onUpdateStatus,
   reportModalOpen,
   setReportModalOpen,
+  isAdmin = true,
 }) => {
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<Severity | 'all'>('all');
@@ -104,27 +106,29 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
           </p>
         </div>
         <div className="flex gap-2.5">
-          <button
-            onClick={() =>
-              exportCsv(
-                'safora-incidents.csv',
-                filtered.map((i) => ({
-                  ID: i.id,
-                  Title: i.title,
-                  Site: getSiteName(i.siteId),
-                  Area: i.area,
-                  Type: i.type,
-                  Severity: i.severity,
-                  Status: i.status,
-                  ReportedBy: i.reportedBy,
-                  ReportedAt: i.reportedAt,
-                }))
-              )
-            }
-            className="safora-btn-secondary"
-          >
-            <Download className="h-4 w-4" /> Export CSV
-          </button>
+          {isAdmin && (
+            <button
+              onClick={() =>
+                exportCsv(
+                  'safora-incidents.csv',
+                  filtered.map((i) => ({
+                    ID: i.id,
+                    Title: i.title,
+                    Site: getSiteName(i.siteId),
+                    Area: i.area,
+                    Type: i.type,
+                    Severity: i.severity,
+                    Status: i.status,
+                    ReportedBy: i.reportedBy,
+                    ReportedAt: i.reportedAt,
+                  }))
+                )
+              }
+              className="safora-btn-secondary"
+            >
+              <Download className="h-4 w-4" /> Export CSV
+            </button>
+          )}
           <button onClick={() => setReportModalOpen(true)} className="safora-btn-primary">
             <Plus className="h-4 w-4" /> Report Incident
           </button>
@@ -304,25 +308,31 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
 
               <div>
                 <h4 className="safora-label">Update Investigation Stage</h4>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['Open', 'Investigating', 'Pending CAPA', 'Closed'] as IncidentStatus[]).map((st) => (
-                    <button
-                      key={st}
-                      onClick={() => {
-                        onUpdateStatus(selected.id, st);
-                        setSelected({ ...selected, status: st });
-                      }}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                        selected.status === st
-                          ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
-                          : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      {selected.status === st && <CheckCircle2 className="h-3.5 w-3.5" />}
-                      {st}
-                    </button>
-                  ))}
-                </div>
+                {isAdmin ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['Open', 'Investigating', 'Pending CAPA', 'Closed'] as IncidentStatus[]).map((st) => (
+                      <button
+                        key={st}
+                        onClick={() => {
+                          onUpdateStatus(selected.id, st);
+                          setSelected({ ...selected, status: st });
+                        }}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                          selected.status === st
+                            ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        {selected.status === st && <CheckCircle2 className="h-3.5 w-3.5" />}
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                    Admin role required to change investigation status or close incidents.
+                  </p>
+                )}
               </div>
             </div>
           </div>

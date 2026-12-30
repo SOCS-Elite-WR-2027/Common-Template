@@ -1,3 +1,5 @@
+import { AccessLevel, deriveAccessLevel } from './rbac';
+
 export type UserRole =
   | 'VP, Safety & EHS'
   | 'EHS Manager'
@@ -11,6 +13,7 @@ export interface StoredUserRecord {
   name: string;
   email: string;
   role: UserRole;
+  accessLevel: AccessLevel;
   initials: string;
   saltHex: string;
   hashHex: string;
@@ -22,6 +25,7 @@ export interface AuthSession {
   name: string;
   email: string;
   role: UserRole;
+  accessLevel: AccessLevel;
   initials: string;
   token: string;
   issuedAt: number;
@@ -50,6 +54,8 @@ const SESSION_TTL_LONG_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export const DEMO_EMAIL = 'elena.vance@safora.io';
 export const DEMO_PASS = 'Safora@2026';
+export const DEMO_USER_EMAIL = 'alex.rivera@safora.io';
+export const DEMO_USER_PASS = 'User@2026';
 
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes)
@@ -157,22 +163,62 @@ function writeUsers(users: StoredUserRecord[]): void {
   }
 }
 
-/** Ensure the default demo account exists with a salted PBKDF2 hash */
+/** Ensure default Admin & User demo accounts exist with salted PBKDF2 hashes */
 export async function ensureDemoUser(): Promise<void> {
   const users = readUsers();
-  if (users.some((u) => u.email.toLowerCase() === DEMO_EMAIL)) return;
-  const { saltHex, hashHex } = await hashPassword(DEMO_PASS);
-  users.push({
-    id: 'usr-demo-elena',
-    name: 'Elena Vance',
-    email: DEMO_EMAIL,
-    role: 'VP, Safety & EHS',
-    initials: 'EV',
-    saltHex,
-    hashHex,
-    createdAt: new Date().toISOString(),
-  });
+  let changed = false;
+
+  if (!users.some((u) => u.email.toLowerCase() === DEMO_EMAIL)) {
+    const { saltHex, hashHex } = await hashPassword(DEMO_PASS);
+    users.push({
+      id: 'usr-demo-elena',
+      name: 'Elena Vance',
+      email: DEMO_EMAIL,
+      role: 'VP, Safety & EHS',
+      accessLevel: 'admin',
+      initials: 'EV',
+      saltHex,
+      hashHex,
+      createdAt: new Date().toISOString(),
+    });
+    changed = true;
+  }
+
+  if (!users.some((u) => u.email.toLowerCase() === DEMO_USER_EMAIL)) {
+    const { saltHex, hashHex } = await hashPassword(DEMO_USER_PASS);
+    users.push({
+      id: 'usr-demo-alex',
+      name: 'Alex Rivera',
+      email: DEMO_USER_EMAIL,
+      role: 'Field Worker',
+      accessLevel: 'user',
+      initials: 'AR',
+      saltHex,
+      hashHex,
+      createdAt: new Date().toISOString(),
+    });
+    changed = true;
+  }
+
+  if (changed) writeUsers(users);
+}
+
+export function listPublicUsers(): Omit<StoredUserRecord, 'saltHex' | 'hashHex'>[] {
+  return readUsers().map(({ saltHex: _s, hashHex: _h, ...pub }) => ({
+    ...pub,
+    accessLevel: pub.accessLevel ?? deriveAccessLevel(pub.role),
+  }));
+}
+
+export function updateUserAccessLevel(
+  userId: string,
+  accessLevel: AccessLevel
+): Omit<StoredUserRecord, 'saltHex' | 'hashHex'>[] {
+  const users = readUsers().map((u) =>
+    u.id === userId ? { ...u, accessLevel } : u
+  );
   writeUsers(users);
+  return listPublicUsers();
 }
 
 interface LockoutState {
@@ -231,6 +277,7 @@ function createSession(user: StoredUserRecord, remember: boolean): AuthSession {
     name: user.name,
     email: user.email,
     role: user.role,
+    accessLevel: user.accessLevel ?? deriveAccessLevel(user.role),
     initials: user.initials,
     token: randomHex(32),
     issuedAt: now,
@@ -259,7 +306,10 @@ export function loadActiveSession(): AuthSession | null {
       clearSession();
       return null;
     }
-    return session;
+    return {
+      ...session,
+      accessLevel: session.accessLevel ?? deriveAccessLevel(session.role),
+    };
   } catch {
     clearSession();
     return null;
@@ -312,6 +362,7 @@ export async function registerUser(input: {
     name,
     email,
     role: input.role,
+    accessLevel: deriveAccessLevel(input.role),
     initials: computeInitials(name),
     saltHex,
     hashHex,

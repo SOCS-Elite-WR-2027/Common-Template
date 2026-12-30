@@ -27,8 +27,10 @@ import { TrainingView } from './views/TrainingView';
 import { AssetsView } from './views/AssetsView';
 import { EmergencyView } from './views/EmergencyView';
 import { ReportsView } from './views/ReportsView';
+import { AccessDeniedCard, AdminUsersView } from './views/AdminUsersView';
 import { LoginView } from './views/LoginView';
 import { AuthSession, clearSession, loadActiveSession } from './utils/auth';
+import { canAccessModule } from './utils/rbac';
 
 const STORAGE_KEY = 'safora-ehs-state-v1';
 const THEME_KEY = 'safora-ehs-theme';
@@ -284,11 +286,19 @@ export default function App() {
     );
   }
 
+  const isAdmin = user.accessLevel === 'admin';
+
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         active={activeModule}
-        onSelect={setActiveModule}
+        onSelect={(mod) => {
+          if (!canAccessModule(user.accessLevel, mod)) {
+            showToast('Admin access required for that module.');
+            return;
+          }
+          setActiveModule(mod);
+        }}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
         mobileOpen={mobileMenuOpen}
@@ -310,6 +320,7 @@ export default function App() {
           notifications={state.notifications}
           onMarkAllRead={handleMarkAllRead}
           onNavigate={setActiveModule}
+          accessLevel={user.accessLevel}
         />
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-7">
@@ -330,6 +341,7 @@ export default function App() {
               onUpdateStatus={handleUpdateIncidentStatus}
               reportModalOpen={reportModalOpen}
               setReportModalOpen={setReportModalOpen}
+              isAdmin={isAdmin}
             />
           )}
           {activeModule === 'inspections' && (
@@ -345,6 +357,7 @@ export default function App() {
               siteFilter={siteFilter}
               onAdd={handleAddPermit}
               onUpdateStatus={handleUpdatePermitStatus}
+              isAdmin={isAdmin}
             />
           )}
           {activeModule === 'hazards' && (
@@ -352,6 +365,7 @@ export default function App() {
               hazards={state.hazards}
               siteFilter={siteFilter}
               onAdd={handleAddHazard}
+              isAdmin={isAdmin}
             />
           )}
           {activeModule === 'capa' && (
@@ -360,6 +374,7 @@ export default function App() {
               siteFilter={siteFilter}
               onAdd={handleAddCapa}
               onUpdateStatus={handleUpdateCapaStatus}
+              isAdmin={isAdmin}
             />
           )}
           {activeModule === 'training' && (
@@ -367,6 +382,7 @@ export default function App() {
               records={state.training}
               siteFilter={siteFilter}
               onRenew={handleRenewTraining}
+              isAdmin={isAdmin}
             />
           )}
           {activeModule === 'assets' && (
@@ -377,7 +393,14 @@ export default function App() {
             />
           )}
           {activeModule === 'emergency' && <EmergencyView />}
-          {activeModule === 'reports' && <ReportsView state={state} />}
+          {activeModule === 'reports' &&
+            (isAdmin ? <ReportsView state={state} /> : <AccessDeniedCard />)}
+          {activeModule === 'admin' &&
+            (isAdmin ? (
+              <AdminUsersView currentUser={user} onShowToast={showToast} />
+            ) : (
+              <AccessDeniedCard />
+            ))}
         </main>
       </div>
 

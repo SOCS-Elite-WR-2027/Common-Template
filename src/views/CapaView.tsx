@@ -17,6 +17,7 @@ interface CapaViewProps {
   siteFilter: SiteId;
   onAdd: (action: CapaAction) => void;
   onUpdateStatus: (id: string, status: CapaStatus) => void;
+  isAdmin?: boolean;
 }
 
 const COLUMNS: CapaStatus[] = ['Open', 'In Progress', 'Verification', 'Closed'];
@@ -33,6 +34,7 @@ export const CapaView: React.FC<CapaViewProps> = ({
   siteFilter,
   onAdd,
   onUpdateStatus,
+  isAdmin = true,
 }) => {
   const [viewMode, setViewMode] = useState<'board' | 'table'>('board');
   const [modalOpen, setModalOpen] = useState(false);
@@ -101,9 +103,11 @@ export const CapaView: React.FC<CapaViewProps> = ({
               <List className="h-3.5 w-3.5" /> Table
             </button>
           </div>
-          <button onClick={() => setModalOpen(true)} className="safora-btn-primary">
-            <Plus className="h-4 w-4" /> New Action
-          </button>
+          {isAdmin && (
+            <button onClick={() => setModalOpen(true)} className="safora-btn-primary">
+              <Plus className="h-4 w-4" /> New Action
+            </button>
+          )}
         </div>
       </div>
 
@@ -154,7 +158,7 @@ export const CapaView: React.FC<CapaViewProps> = ({
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
                             <Clock className="h-3 w-3" /> {item.dueDate}
                           </span>
-                          {next && (
+                          {next && isAdmin && (
                             <button
                               onClick={() => onUpdateStatus(item.id, next)}
                               className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700 transition hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300"
