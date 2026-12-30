@@ -2,6 +2,26 @@
 
 ---
 
+## [ebe2e47] - 2026-12-30 15:36:35 IST
+
+- **Progression**: `51dfd2d` --> `e9bc53d` --> `ebe2e47`
+- **Old Commit Hash**: `51dfd2d`
+- **New Commit Hash**: `ebe2e47`
+- **Timestamp (IST)**: `2026-12-30 15:36:35 IST`
+- **Commit Message**: `Add location details.`
+
+### Progression Summary
+Upgraded `ParkDetailScreen` into a comprehensive location details page with a swipeable photos carousel and indicator dots.
+Added sections for address, distance, opening hours, available facilities, fenced area details, water access, and dog rules.
+Added a bottom `Get Directions` action button displaying park coordinates, and verified with `flutter analyze` and `flutter test` (all passing).
+
+### Keylogger Report
+Log files are present in `setup/keylogger/Windows/logs/`.
+Per repository rules, keylogger log contents were not read or displayed.
+All changes in this commit were applied directly to `Source-Code/`.
+
+---
+
 ## [51dfd2d] - 2026-12-30 15:34:05 IST
 
 - **Progression**: `208853f` --> `673f4e1` --> `51dfd2d`
