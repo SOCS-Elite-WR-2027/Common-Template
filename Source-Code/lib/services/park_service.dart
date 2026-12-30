@@ -1,0 +1,94 @@
+import '../models/dog_park.dart';
+
+class ParkService {
+  static const List<DogPark> _sampleParks = [
+    DogPark(
+      id: 'park-1',
+      name: 'Green Valley Dog Park',
+      address: '142 Oakridge Ave',
+      latitude: 12.9716,
+      longitude: 77.5946,
+      distanceKm: 0.8,
+      rating: 4.8,
+      reviewCount: 214,
+      isOpenNow: true,
+      isFenced: true,
+      hasSmallDogArea: true,
+      hasWaterStation: true,
+      openingHours: '6:00 AM - 9:00 PM',
+      description:
+          'Spacious shaded lawn with double-gated entries, separate small and large dog enclosures, and fresh water bowls.',
+      amenities: ['Fenced', 'Small Dog Area', 'Water Station', 'Shaded'],
+    ),
+    DogPark(
+      id: 'park-2',
+      name: 'Lakeside Paw Commons',
+      address: '88 Harbor Loop Rd',
+      latitude: 12.9784,
+      longitude: 77.6408,
+      distanceKm: 2.1,
+      rating: 4.6,
+      reviewCount: 158,
+      isOpenNow: true,
+      isFenced: true,
+      hasSmallDogArea: false,
+      hasWaterStation: true,
+      openingHours: '5:30 AM - 8:30 PM',
+      description:
+          'Open grassy trail alongside the lake with agile ramps, waste bag dispensers, and evening lighting.',
+      amenities: ['Fenced', 'Water Station', 'Lighting', 'Parking'],
+    ),
+    DogPark(
+      id: 'park-3',
+      name: 'Maple Grove Run',
+      address: '27 Maple Street',
+      latitude: 12.9352,
+      longitude: 77.6245,
+      distanceKm: 3.4,
+      rating: 4.5,
+      reviewCount: 96,
+      isOpenNow: false,
+      isFenced: false,
+      hasSmallDogArea: true,
+      hasWaterStation: false,
+      openingHours: '7:00 AM - 7:00 PM',
+      description:
+          'Quiet neighborhood park with dedicated small-breed play space, benches, and soft mulch ground.',
+      amenities: ['Small Dog Area', 'Benches', 'Quiet'],
+    ),
+  ];
+
+  final Set<String> _favoriteIds = {};
+
+  List<DogPark> getParks({
+    String query = '',
+    bool fencedOnly = false,
+    bool smallDogOnly = false,
+    bool waterOnly = false,
+    bool openNowOnly = false,
+  }) {
+    final normalized = query.trim().toLowerCase();
+    return _sampleParks.where((park) {
+      if (fencedOnly && !park.isFenced) return false;
+      if (smallDogOnly && !park.hasSmallDogArea) return false;
+      if (waterOnly && !park.hasWaterStation) return false;
+      if (openNowOnly && !park.isOpenNow) return false;
+      if (normalized.isEmpty) return true;
+      return park.name.toLowerCase().contains(normalized) ||
+          park.address.toLowerCase().contains(normalized) ||
+          park.amenities.any((a) => a.toLowerCase().contains(normalized));
+    }).toList();
+  }
+
+  List<DogPark> getFavoriteParks() {
+    return _sampleParks.where((park) => _favoriteIds.contains(park.id)).toList();
+  }
+
+  bool isFavorite(String parkId) => _favoriteIds.contains(parkId);
+
+  void toggleFavorite(String parkId) {
+    if (!_favoriteIds.remove(parkId)) {
+      _favoriteIds.add(parkId);
+    }
+  }
+}
