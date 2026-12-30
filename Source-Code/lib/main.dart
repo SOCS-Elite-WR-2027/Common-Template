@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/app_shell.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const DogParksNearApp());
@@ -13,10 +14,7 @@ class DogParksNearApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'DogParksNear',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.green),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
       home: const AppShell(),
     );
   }
