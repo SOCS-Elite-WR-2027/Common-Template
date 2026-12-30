@@ -29,6 +29,7 @@ import { RiskAssessmentView } from './views/RiskAssessmentView';
 import { CapaView } from './views/CapaView';
 import { ProjectsView } from './views/ProjectsView';
 import { ReadinessView } from './views/ReadinessView';
+import { FollowUpChecklistView } from './views/FollowUpChecklistView';
 import { ActionPlanView } from './views/ActionPlanView';
 import { TrainingView } from './views/TrainingView';
 import { AssetsView } from './views/AssetsView';
@@ -481,6 +482,14 @@ export default function App() {
               siteFilter={siteFilter}
               darkMode={darkMode}
               onAdd={handleAddReadiness}
+            />
+          )}
+          {activeModule === 'followup' && (
+            <FollowUpChecklistView
+              state={state}
+              user={user}
+              siteFilter={siteFilter}
+              onNavigate={setActiveModule}
             />
           )}
           {activeModule === 'actions' && (

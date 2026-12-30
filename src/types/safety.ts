@@ -9,6 +9,7 @@ export type ModuleId =
   | 'capa'
   | 'projects'
   | 'readiness'
+  | 'followup'
   | 'actions'
   | 'training'
   | 'assets'
